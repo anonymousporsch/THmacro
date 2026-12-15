@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trợ giảng Kinh tế Vĩ mô — Chương 21, 22, 23 (Mankiw 10e)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+      border-left: 4px solid #4f46e5;
+    }
+    .t-account th, .t-account td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+          Σ
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Trợ giảng Kinh tế Vĩ mô</h1>
+          <p class="text-xs text-slate-500 truncate hidden sm:block">Mankiw 10e • Chương 21, 22 &amp; 23</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <nav class="flex items-center bg-slate-100 p-1 rounded-xl shrink-0" aria-label="Chế độ học tập">
+        <button id="tab-study" type="button" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+          Ôn tập từng bước
+        </button>
+        <button id="tab-quiz" type="button" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          Trắc nghiệm (54 câu)
+        </button>
+      </nav>
+
+      <!-- Progress & Tools Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden md:flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+          <span class="text-xs text-slate-500">Tiến độ:</span>
+          <span id="global-progress-text" class="text-xs font-bold text-indigo-700">0/12 bước</span>
+        </div>
+        <button id="btn-toggle-tools" type="button" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100">
+          <span>Công cụ</span>
+          <span id="mobile-timer-badge" class="font-mono">25:00</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Left / Main Content Area -->
+    <main class="lg:col-span-8 xl:col-span-9 min-w-0">
+      <!-- STUDY MODE -->
+      <section id="view-study" class="space-y-5">
+        <!-- Chapter Selector -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Chọn chương học</span>
+            <span id="chapter-mastery-badge" class="text-xs font-medium text-slate-600"></span>
+          </div>
+          <div id="chapter-tabs" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          <!-- Step Pills -->
+          <div class="pt-2 border-t border-slate-100">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Các bước trong chương</div>
+            <div id="step-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Active Lesson Card -->
+        <article id="lesson-container" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6 fade-in"></article>
+      </section>
+
+      <!-- QUIZ MODE -->
+      <section id="view-quiz" class="hidden space-y-5">
+        <!-- Quiz Summary & Filters -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Ngân hàng Trắc nghiệm Tương tác</h2>
+              <p class="text-xs text-slate-500">Bám sát đề cương &amp; slide bài giảng Chương 21, 22, 23</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-review-wrong" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors">
+                Ôn câu làm sai (<span id="wrong-count-badge">0</span>)
+              </button>
+              <button id="btn-show-summary" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
+                Chấm điểm tổng kết
+              </button>
+              <button id="btn-reset-quiz" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors">
+                Làm lại
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="text-xs text-slate-500">Đã trả lời</div>
+              <div id="stat-answered" class="text-lg font-bold text-slate-900">0 / 54</div>
+            </div>
+            <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-100">
+              <div class="text-xs text-emerald-700">Trả lời đúng</div>
+              <div id="stat-correct" class="text-lg font-bold text-emerald-700">0</div>
+            </div>
+            <div class="bg-rose-50 rounded-xl p-3 border border-rose-100">
+              <div class="text-xs text-rose-700">Làm sai</div>
+              <div id="stat-wrong" class="text-lg font-bold text-rose-700">0</div>
+            </div>
+            <div class="bg-indigo-50 rounded-xl p-3 border border-indigo-100">
+              <div class="text-xs text-indigo-700">Tỷ lệ chính xác</div>
+              <div id="stat-accuracy" class="text-lg font-bold text-indigo-700">0%</div>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label for="filter-chapter" class="block text-xs font-medium text-slate-600 mb-1">Lọc theo chương</label>
+              <select id="filter-chapter" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">Tất cả các chương (54 câu)</option>
+                <option value="21">Chương 21: Hệ thống tiền tệ (18 câu)</option>
+                <option value="22">Chương 22: Tăng trưởng tiền tệ &amp; Lạm phát (18 câu)</option>
+                <option value="23">Chương 23: Tổng cầu &amp; Tổng cung (18 câu)</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-topic" class="block text-xs font-medium text-slate-600 mb-1">Lọc theo chuyên đề</label>
+              <select id="filter-topic" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">Tất cả chuyên đề</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-status" class="block text-xs font-medium text-slate-600 mb-1">Trạng thái câu hỏi</label>
+              <select id="filter-status" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="unanswered">Chưa làm</option>
+                <option value="wrong">Chỉ câu làm sai</option>
+                <option value="correct">Chỉ câu làm đúng</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Navigator Grid + Active Question -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-500">Danh sách câu hỏi (<span id="filtered-count">54</span> câu)</span>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Đúng</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Sai</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>Chưa làm</span>
+            </div>
+          </div>
+          <div id="quiz-number-grid" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto custom-scroll p-1"></div>
+
+          <div id="quiz-question-card" class="pt-4 border-t border-slate-100"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Sidebar: Study Tools (Pomodoro + Notes) -->
+    <aside id="tools-sidebar" class="hidden lg:block lg:col-span-4 xl:col-span-3 space-y-5 lg:sticky lg:top-20">
+      <!-- Pomodoro Focus Timer -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <span>⏱️</span> Đồng hồ tập trung
+          </h3>
+          <span id="pomodoro-sessions" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0 phiên</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-timer-mode="focus" class="timer-mode-btn py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm">25p Học</button>
+          <button type="button" data-timer-mode="short" class="timer-mode-btn py-1 rounded-lg text-xs font-semibold text-slate-600">5p Nghỉ</button>
+          <button type="button" data-timer-mode="long" class="timer-mode-btn py-1 rounded-lg text-xs font-semibold text-slate-600">15p Nghỉ</button>
+        </div>
+
+        <div class="text-center py-2">
+          <div id="timer-display" class="text-4xl font-extrabold font-mono tracking-tight text-slate-900">25:00</div>
+          <div id="timer-status-label" class="text-xs text-slate-500 mt-1">Sẵn sàng tập trung</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btn-timer-start" type="button" class="col-span-2 py-2 px-3 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition-colors">
+            Bắt đầu
+          </button>
+          <button id="btn-timer-reset" type="button" class="py-2 px-3 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors">
+            Đặt lại
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Notebook -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <span>📝</span> Sổ tay ghi chú nhanh
+          </h3>
+          <button id="btn-view-all-notes" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+            Xem tất cả
+          </button>
+        </div>
+
+        <div>
+          <label for="note-topic-select" class="block text-xs text-slate-500 mb-1">Ghi chú cho mục:</label>
+          <select id="note-topic-select" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+
+        <textarea id="note-textarea" rows="7" placeholder="Ghi lại công thức, mẹo nhớ hoặc điểm còn thắc mắc cho mục này... (Tự động lưu)" class="w-full rounded-xl border border-slate-200 p-3 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="note-save-status">Đã lưu tự động</span>
+          <button id="btn-clear-current-note" type="button" class="text-rose-500 hover:text-rose-700 font-medium">Xóa mục này</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal Container (For Summary, All Notes, Confirmation) -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold text-slate-900"></h3>
+        <button id="modal-close" type="button" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto custom-scroll text-sm text-slate-700 space-y-4"></div>
+      <div id="modal-footer" class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. COURSE DATA (100% Grounded in c21.PDF, c22.PDF, c23.PDF)
+         ========================================================= */
+      const CHAPTERS = [
+        {
+          id: '21',
+          title: 'Chương 21: Hệ thống tiền tệ',
+          shortTitle: 'Ch.21: Tiền tệ & Ngân hàng',
+          desc: 'Chức năng của tiền, M1/M2, Fed, tạo tiền qua dự trữ một phần, đòn bẩy & công cụ điều tiết.',
+          steps: [
+            {
+              id: '21.1',
+              title: '21.1. Ý nghĩa, Chức năng & Các loại tiền',
+              slides: 'Slide 3–11',
+              summary: [
+                '<strong>Hàng đổi hàng (Barter):</strong> Trao đổi trực tiếp hàng lấy hàng; đòi hỏi <em>sự trùng hợp về nhu cầu</em> và gây lãng phí thời gian tìm kiếm. Tiền ra đời giải quyết vấn đề này.',
+                '<strong>Định nghĩa tiền:</strong> Tập hợp các tài sản trong nền kinh tế mà mọi người thường sử dụng để mua hàng hóa và dịch vụ.',
+                '<strong>Ba chức năng của tiền:</strong> (1) <em>Phương tiện trao đổi</em> (đưa cho người bán khi mua), (2) <em>Đơn vị hạch toán</em> (thước đo yết giá và ghi nợ), (3) <em>Cất trữ giá trị</em> (chuyển sức mua từ hiện tại sang tương lai).',
+                '<strong>Của cải & Tính thanh khoản:</strong> Của cải gồm cả tiền và tài sản phi tiền. Tính thanh khoản là sự dễ dàng chuyển đổi một tài sản sang phương tiện trao đổi.',
+                '<strong>Hai loại tiền:</strong> <em>Tiền hàng hóa</em> (có giá trị nội tại như vàng, thuốc lá trong trại tù binh) vs. <em>Tiền pháp lệnh</em> (không có giá trị nội tại, dùng theo sắc lệnh chính phủ như đồng đô la Mỹ).',
+                '<strong>Đo lường lượng tiền (Hoa Kỳ):</strong><br>• <strong>M1:</strong> Tiền mặt (trong tay công chúng, không tính trong ngân hàng) + Tiền gửi rút theo yêu cầu (tài khoản séc) + Tiền gửi thanh khoản khác (tài khoản tiết kiệm).<br>• <strong>M2:</strong> Toàn bộ M1 + Tiền gửi kỳ hạn ngắn + Quỹ tương hỗ trên thị trường tiền tệ (<em>không</em> gồm tài khoản hưu trí bị hạn chế hay hạn mức thẻ tín dụng).'
+              ],
+              formula: 'Cung tiền M2 = M1 + Tiền gửi kỳ hạn ngắn + Quỹ tương hỗ thị trường tiền tệ',
+              studentExample: 'Khi bạn đi ăn bún chả: tờ 50.000đ bạn trả là <strong>phương tiện trao đổi</strong>; bảng giá "40.000đ/suất" dùng tiền làm <strong>đơn vị hạch toán</strong>; tiền bạn để trong tài khoản tiết kiệm ngân hàng để tháng sau đóng học phí là <strong>cất trữ giá trị</strong>. Lưu ý: <em>thẻ tín dụng</em> không phải tiền, nó là khoản vay ngắn hạn — thanh toán bằng thẻ tín dụng chỉ làm phát sinh nợ chứ không tính vào M1 hay M2!',
+              exercise: {
+                prompt: '<strong>Bài tập thực hành 1 (Slide 10–11):</strong> Giả sử toàn bộ nền kinh tế có: $150 trong lon cà phê & ví; $300 trong tài khoản tiết kiệm; $200 trong hạn mức thẻ tín dụng; $350 trong tài khoản séc; $75 tiền gửi có kỳ hạn ngắn; $175 tài khoản hưu trí hạn chế; $400 quỹ thị trường tiền tệ. Tính cung tiền <strong>M2</strong>.',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Xác định các khoản thuộc M1: Tiền mặt ($150) + Tài khoản séc ($350) + Tài khoản tiết kiệm ($300). Nhớ kiểm tra xem mục nào bị loại trừ hoàn toàn!',
+                  '<strong>Gợi ý 2:</strong> Hạn mức thẻ tín dụng ($200) là khoản vay tiềm năng, và tài khoản hưu trí bị hạn chế ($175) không dễ rút để chi tiêu — cả hai đều KHÔNG nằm trong M1 hay M2. Hãy cộng thêm tiền gửi kỳ hạn ($75) và quỹ thị trường tiền tệ ($400).',
+                  '<strong>Lời giải / Kết luận:</strong> M2 = ($150 + $350 + $300) + $75 + $400 = <strong>$1,275</strong>. (M1 = $800; loại trừ $200 thẻ tín dụng và $175 hưu trí hạn chế).'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Tài sản nào sau đây có tính thanh khoản CAO NHẤT?',
+                  options: ['Ngôi nhà đang ở', 'Tiền mặt trong ví', 'Cổ phiếu doanh nghiệp', 'Tài khoản hưu trí bị hạn chế'],
+                  correct: 1,
+                  explain: 'Tiền mặt là phương tiện trao đổi sẵn có ngay lập tức nên có tính thanh khoản cao nhất.'
+                },
+                {
+                  q: 'Khoản mục nào KHÔNG được tính vào cung tiền M2?',
+                  options: ['Tiền gửi trong tài khoản tiết kiệm', 'Quỹ tương hỗ thị trường tiền tệ', 'Hạn mức thẻ tín dụng', 'Tiền mặt trong tay công chúng'],
+                  correct: 2,
+                  explain: 'Thẻ tín dụng là phương tiện trì hoãn thanh toán (đi vay), không phải tài sản tiền tệ thuộc M1 hay M2.'
+                }
+              ]
+            },
+            {
+              id: '21.2',
+              title: '21.2. Hệ thống Dự trữ Liên bang (Fed) & FOMC',
+              slides: 'Slide 12–15',
+              summary: [
+                '<strong>Fed (Federal Reserve):</strong> Ngân hàng trung ương của Hoa Kỳ, thiết kế để giám sát hệ thống ngân hàng và điều tiết cung tiền.',
+                '<strong>Cơ cấu tổ chức của Fed:</strong><br>• <em>Hội đồng Thống đốc:</em> 7 thành viên do Tổng thống bổ nhiệm và Thượng viện phê chuẩn, nhiệm kỳ 14 năm, đặt tại Washington, DC (Chủ tịch Jerome Powell bổ nhiệm năm 2017, tái bổ nhiệm 2021).<br>• <em>12 Ngân hàng Dự trữ Liên bang khu vực</em> nằm khắp Hoa Kỳ.',
+                '<strong>Hai nhiệm vụ chính của Fed:</strong><br>1. Quản lý ngân hàng & đảm bảo sức khỏe hệ thống (theo dõi tài chính, thanh toán séc, làm <em>ngân hàng của các ngân hàng</em> và <em>người cho vay cuối cùng</em>).<br>2. Kiểm soát cung tiền và thực thi chính sách tiền tệ.',
+                '<strong>Ủy ban Thị trường Mở Liên bang (FOMC):</strong> Gồm 7 thành viên Hội đồng Thống đốc + 5 trong số 12 chủ tịch ngân hàng khu vực có quyền bỏ phiếu (tất cả 12 chủ tịch khu vực đều tham dự họp).',
+                '<strong>Nghiệp vụ thị trường mở (OMO):</strong> Công cụ phổ biến của FOMC — <em>Mua</em> trái phiếu chính phủ Mỹ để tăng cung tiền; <em>Bán</em> trái phiếu chính phủ Mỹ để giảm cung tiền.'
+              ],
+              formula: 'FOMC bỏ phiếu = 7 Thống đốc + 5/12 Chủ tịch NH khu vực (12 thành viên bỏ phiếu)',
+              studentExample: 'Hãy hình dung Fed giống như "người gác đền" của hệ thống tài chính. Khi một ngân hàng thương mại thiếu tiền mặt đột xuất (giống sinh viên hết tiền cuối tháng cần mượn tạm), Fed đóng vai <strong>người cho vay cuối cùng</strong> để tránh đổ vỡ dây chuyền. Còn khi muốn bơm thêm tiền vào nền kinh tế, Fed <strong>mua trái phiếu</strong> từ công chúng và trả bằng đô la mới tạo ra.',
+              exercise: {
+                prompt: '<strong>Tình huống vận dụng (Slide 14–15):</strong> Nền kinh tế đang thiếu thanh khoản và FOMC muốn <strong>mở rộng cung tiền</strong> thông qua Nghiệp vụ thị trường mở (OMO). Fed sẽ làm gì và ai tham gia bỏ phiếu quyết định?',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Nghĩ xem khi Fed <em>mua</em> hay <em>bán</em> trái phiếu thì tiền mới đi từ Fed ra ngoài nền kinh tế.',
+                  '<strong>Gợi ý 2:</strong> Fed mua trái phiếu chính phủ từ công chúng và thanh toán bằng đô la mới tạo ra. Quyết định này thuộc về FOMC.',
+                  '<strong>Lời giải / Kết luận:</strong> FOMC (gồm 7 thành viên Hội đồng Thống đốc + 5 chủ tịch ngân hàng khu vực được quyền bỏ phiếu) quyết định <strong>mua trái phiếu chính phủ Hoa Kỳ</strong> trên thị trường mở, qua đó bơm tiền vào nền kinh tế và làm tăng cung tiền.'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Có bao nhiêu thành viên được quyền BỎ PHIẾU trong mỗi cuộc họp của FOMC?',
+                  options: ['7 thành viên', '12 thành viên', '19 thành viên', '5 thành viên'],
+                  correct: 1,
+                  explain: '7 thành viên Hội đồng Thống đốc cộng với 5 trong 12 chủ tịch ngân hàng khu vực = 12 người bỏ phiếu.'
+                },
+                {
+                  q: 'Để LÀM GIẢM cung tiền bằng nghiệp vụ thị trường mở (OMO), Fed sẽ:',
+                  options: ['Mua trái phiếu chính phủ', 'Bán trái phiếu chính phủ', 'Giảm lãi suất chiết khấu', 'In thêm tiền mặt'],
+                  correct: 1,
+                  explain: 'Khi Fed bán trái phiếu, công chúng/ngân hàng trả tiền về cho Fed, rút tiền khỏi lưu thông nên cung tiền giảm.'
+                }
+              ]
+            },
+            {
+              id: '21.3',
+              title: '21.3. Ngân hàng dự trữ một phần & Số nhân tiền',
+              slides: 'Slide 16–29',
+              summary: [
+                '<strong>Dự trữ & Hệ thống dự trữ một phần:</strong> Các ngân hàng giữ lại một phần tiền gửi dưới dạng <em>dự trữ</em> và dùng phần còn lại để cho vay. Tỷ lệ dự trữ <i>R</i> = Dự trữ / Tiền gửi.',
+                '<strong>Tài khoản hình chữ T:</strong> Báo cáo đơn giản hóa gồm <em>Tài sản</em> (Dự trữ, Cho vay) và <em>Nợ phải trả</em> (Tiền gửi).',
+                '<strong>Tác động của ngân hàng (Ví dụ 1 — $5,000 ban đầu):</strong><br>• Không có ngân hàng: Cung tiền = $5,000.<br>• Dự trữ 100%: Ngân hàng giữ $5,000 dự trữ, cho vay $0 → Cung tiền = $5,000 (không tạo tiền).<br>• Dự trữ một phần ($R = 20\%$): NH1 giữ $1,000, cho Isabella vay $4,000 → NH2 nhận $4,000 giữ $800, cho Kerem vay $3,200 → NH3 nhận $3,200 giữ $640, cho Dalia vay $2,560... Tổng cung tiền = $25,000.',
+                '<strong>Số nhân tiền (1/<i>R</i>):</strong> Lượng tiền được tạo ra từ mỗi đô la dự trữ. <i>R</i> càng cao → cho vay càng ít → số nhân tiền càng nhỏ.',
+                '<strong>Lưu ý quan trọng:</strong> Hệ thống ngân hàng dự trữ một phần <em>tạo ra tiền, nhưng không tạo ra của cải</em> (vì người vay có thêm tiền mặt nhưng cũng gánh thêm khoản nợ tương ứng).'
+              ],
+              diagram: 't-account',
+              formula: 'Số nhân tiền = 1 / R  |  Tổng cung tiền tối đa từ dự trữ = (1 / R) × Dự trữ ban đầu',
+              studentExample: 'Bạn tìm thấy 1 triệu đồng dưới gầm giường và mang gửi ngân hàng (giả sử $R = 10\%$). Ngân hàng giữ 100k, cho bạn B vay 900k mua laptop. Chủ tiệm laptop gửi 900k vào ngân hàng khác, ngân hàng đó giữ 90k và cho bạn C vay 810k... Cứ thế tổng tiền gửi tăng tối đa 10 × 1 triệu = 10 triệu, nhưng vì bạn đã cất 1 triệu tiền mặt vào ngân hàng nên <strong>cung tiền thực tế tăng thêm tối đa</strong> là 10 − 1 = 9 triệu!',
+              exercise: {
+                prompt: '<strong>Bài tập thực hành 2 (Slide 27–29):</strong> Hakeem tìm thấy $50 dưới ghế và gửi vào tài khoản séc tại ngân hàng Chase. Tính mức tăng tối đa của <strong>cung tiền</strong> khi: (A) <i>R</i> = 10% và (B) <i>R</i> = 5%.',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Tính số nhân tiền 1/<i>R</i> trong mỗi trường hợp, rồi nhân với $50 để ra mức tăng tiền gửi tối đa.',
+                  '<strong>Gợi ý 2:</strong> Cẩn thận bẫy kinh điển! Cung tiền = Tiền mặt + Tiền gửi. Khi Hakeem gửi $50 tiền mặt vào ngân hàng, lượng tiền mặt trong tay công chúng giảm đi $50.',
+                  '<strong>Lời giải / Kết luận:</strong><br>• (A) <i>R</i> = 10% ⇒ Số nhân = 1/0.1 = 10. Tiền gửi tăng tối đa 10 × $50 = $500, trừ $50 tiền mặt giảm đi ⇒ Cung tiền tăng tối đa <strong>$450</strong>.<br>• (B) <i>R</i> = 5% ⇒ Số nhân = 1/0.05 = 20. Tiền gửi tăng tối đa 20 × $50 = $1,000, trừ $50 tiền mặt ⇒ Cung tiền tăng tối đa <strong>$950</strong>.'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Nếu tỷ lệ dự trữ <i>R</i> = 20%, số nhân tiền bằng bao nhiêu?',
+                  options: ['2', '5', '10', '20'],
+                  correct: 1,
+                  explain: 'Số nhân tiền = 1 / R = 1 / 0.2 = 5.'
+                },
+                {
+                  q: 'Nếu các ngân hàng giữ 100% tiền gửi dưới dạng dự trữ ($R = 100\\%$), điều gì xảy ra khi bạn gửi $1,000 tiền mặt vào ngân hàng?',
+                  options: ['Cung tiền tăng $1,000', 'Cung tiền giảm $1,000', 'Cung tiền không đổi', 'Số nhân tiền bằng 10'],
+                  correct: 2,
+                  explain: 'Tiền mặt giảm $1,000 và tiền gửi tăng $1,000, ngân hàng không cho vay nên cung tiền không đổi.'
+                }
+              ]
+            },
+            {
+              id: '21.4',
+              title: '21.4. Đòn bẩy, Công cụ của Fed & Hoảng loạn ngân hàng',
+              slides: 'Slide 30–46',
+              summary: [
+                '<strong>Bảng cân đối thực tế & Đòn bẩy:</strong> Tài sản gồm Dự trữ, Cho vay, Chứng khoán. Vốn ngân hàng = Tài sản − Nợ. <em>Tỷ lệ đòn bẩy = Tài sản / Vốn</em>. Trong Ví dụ 2A: Tài sản $2,000, Vốn $100 → Đòn bẩy = 20 (tài sản tăng 5% làm vốn tăng gấp đôi lên $200; tài sản giảm 5% làm vốn về $0; giảm >5% gây mất khả năng thanh toán).',
+                '<strong>Yêu cầu bắt buộc về vốn:</strong> Quy định vốn tối thiểu để bảo vệ người gửi tiền. Năm 2008–2009, thiếu vốn dẫn đến <em>đứt gãy tín dụng</em> (giảm cho vay).',
+                '<strong>Công cụ kiểm soát cung tiền (gián tiếp) của Fed:</strong><br>• <em>Tác động lượng dự trữ:</em> OMO, cho vay qua cửa sổ chiết khấu (lãi suất chiết khấu), cơ chế đấu thầu kỳ hạn (2007–2010).<br>• <em>Tác động tỷ lệ dự trữ <i>R</i>:</em> Dự trữ bắt buộc; <strong>Trả lãi cho dự trữ</strong> (từ 2008 — tăng lãi suất trả cho dự trữ làm ngân hàng giữ dự trữ nhiều hơn → tăng <i>R</i> → giảm số nhân và giảm cung tiền).',
+                '<strong>Giới hạn kiểm soát & Hoảng loạn ngân hàng:</strong> Fed không kiểm soát lượng tiền hộ gia đình gửi và lượng ngân hàng cho vay. Khi <em>hoảng loạn ngân hàng</em> xảy ra (như 1929–1933 cung tiền giảm 28%, hay Northern Rock 2007), <i>R</i> tăng khiến cung tiền sụt giảm. Công ty <strong>FDIC</strong> giúp ngăn chặn hoảng loạn ở Mỹ.',
+                '<strong>Lãi suất quỹ liên bang (<i>r<sub>f</sub></i>):</strong> Lãi suất các ngân hàng cho nhau vay qua đêm. Khi Fed bán trái phiếu (OMO), dự trữ giảm → <i>r<sub>f</sub></i> tăng (Ví dụ 3: từ 1.50% lên 1.75%).'
+              ],
+              formula: 'Tỷ lệ đòn bẩy = Tổng Tài sản / Vốn chủ sở hữu',
+              studentExample: 'Đòn bẩy giống như mua nhà trả góp: bạn bỏ 100 triệu vốn tự có, vay thêm 1.9 tỷ để mua tài sản 2 tỷ (đòn bẩy = 20). Nếu giá nhà tăng 5% (lên 2.1 tỷ), vốn bạn tăng gấp đôi thành 200 triệu. Nhưng nếu giá nhà giảm chỉ 6%, bạn mất sạch vốn và âm nợ (mất khả năng thanh toán)!',
+              exercise: {
+                prompt: '<strong>Suy nghĩ-Ghép cặp-Chia sẻ (Slide 45–46):</strong> Chủ tịch Fed Jerome Powell mua lại chiếc ghế sofa của bạn với giá $1,000 cho văn phòng và trả bằng một tấm séc rút từ Ngân hàng Dự trữ Liên bang New York. Nền kinh tế có nhiều đô la hơn trước không? Nếu Fed không muốn cung tiền tăng, Fed làm gì?',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Tấm séc rút từ Fed New York tạo ra dự trữ mới khi bạn mang đi gửi ngân hàng (giống như Fed trả tiền khi mua trái phiếu).',
+                  '<strong>Gợi ý 2:</strong> Để trung hòa lượng tiền mới bơm ra từ việc mua sofa ($1,000), Fed cần hút lại đúng $1,000 dự trữ.',
+                  '<strong>Lời giải / Kết luận:</strong> Có, nền kinh tế có thêm $1,000 dự trữ mới (và có thể nhân lên qua hệ thống ngân hàng). Fed không dùng ghế sofa để điều hành vì tính thanh khoản kém và khó định giá chuẩn; nếu muốn cung tiền không tăng khi mua nội thất, Fed chỉ cần <strong>bán $1,000 trái phiếu chính phủ</strong> qua OMO để hút tiền về.'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Một ngân hàng có Tài sản $2,000 và Vốn $100 (tỷ lệ đòn bẩy = 20). Nếu giá trị tài sản GIẢM 5%, vốn ngân hàng còn lại bao nhiêu?',
+                  options: ['$95', '$50', '$0', '$-100'],
+                  correct: 2,
+                  explain: '5% của $2,000 là $100. Tài sản giảm $100 xuống $1,900, trong khi nợ vẫn là $1,900 nên vốn giảm từ $100 xuống $0.'
+                },
+                {
+                  q: 'Khi Fed TĂNG lãi suất trả cho dự trữ của các ngân hàng, điều gì xảy ra?',
+                  options: ['Ngân hàng cho vay nhiều hơn, cung tiền tăng', 'Ngân hàng giữ nhiều dự trữ hơn, tỷ lệ R tăng và cung tiền giảm', 'Lãi suất quỹ liên bang giảm về 0', 'FDIC giải thể'],
+                  correct: 1,
+                  explain: 'Trả lãi cao hơn khuyến khích ngân hàng giữ dự trữ tại Fed thay vì cho vay, làm tăng R, giảm số nhân tiền và giảm cung tiền.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: '22',
+          title: 'Chương 22: Tăng trưởng tiền tệ và Lạm phát',
+          shortTitle: 'Ch.22: Tiền tệ & Lạm phát',
+          desc: 'Giá trị của tiền 1/P, mô hình MS-MD, phân đôi cổ điển, phương trình MV=PY, hiệu ứng Fisher & 6 chi phí lạm phát.',
+          steps: [
+            {
+              id: '22.1',
+              title: '22.1. Lạm phát, Giảm phát & Giá trị của tiền (1/P)',
+              slides: 'Slide 3–8',
+              summary: [
+                '<strong>Lạm phát vs. Giảm phát:</strong> Lạm phát là sự tăng lên của mức giá chung (Mỹ 1935–2021 TB 3.5%/năm; 1970–1980: 7.8%/năm; 2010–2020: 1.7%/năm; 2022: >7%). Giảm phát là sự giảm xuống của mức giá chung (1880–1896: -23%).',
+                '<strong>Khác biệt giữa các quốc gia (năm 2020):</strong> Nhật Bản 0%, Hoa Kỳ 1.2%, Mexico 3.4%, Nigeria 11%, Thổ Nhĩ Kỳ 12%, Argentina 32%. <em>Siêu lạm phát</em> là tỷ lệ lạm phát cao bất thường.',
+                '<strong>Mức giá (<i>P</i>) và Giá trị của tiền (1/<i>P</i>):</strong><br>• <i>P</i>: Lượng đô la cần để mua một giỏ hàng hóa và dịch vụ.<br>• 1/<i>P</i>: Lượng hàng hóa và dịch vụ mua được bằng 1 đô la. Khi <i>P</i> tăng (lạm phát), giá trị của tiền 1/<i>P</i> giảm.',
+                '<strong>Ví dụ 1 (Bánh nướng):</strong> Năm 2021 giá bánh <i>P</i> = $4 ⇒ 1/<i>P</i> = 1/4 chiếc bánh. Năm 2022 giá tăng lên <i>P</i> = $5 ⇒ 1/<i>P</i> = 1/5 chiếc bánh.'
+              ],
+              formula: 'Giá trị của tiền = 1 / P  (P là mức giá chung)',
+              studentExample: 'Năm nhất đại học, 1 ly trà sữa giá 25.000đ, tức 100.000đ mua được 4 ly. Đến năm tư, giá tăng lên 50.000đ/ly, cùng tờ 100.000đ chỉ mua được 2 ly. Mức giá <i>P</i> tăng gấp đôi khiến giá trị thực của tiền (1/<i>P</i>) giảm một nửa!',
+              exercise: {
+                prompt: '<strong>Bài tập nhỏ (Slide 7–8):</strong> Một giỏ hàng chỉ gồm 1 chiếc bánh mì. Năm 2023 giá là <i>P</i> = $2; năm 2024 giá là <i>P</i> = $2.50. Hãy tính giá trị của tiền trong 2 năm và giải thích ý nghĩa.',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Dùng công thức giá trị của tiền = 1 / <i>P</i>.',
+                  '<strong>Gợi ý 2:</strong> So sánh lượng bánh mì mua được bằng $1 giữa năm 2023 và 2024.',
+                  '<strong>Lời giải / Kết luận:</strong> Năm 2023: $1/P = 1/2 = 0.5$ ổ bánh. Năm 2024: $1/P = 1/2.5 = 0.4$ ổ bánh. Lạm phát làm <i>P</i> tăng khiến mỗi $1 mua được ít bánh hơn (giá trị của tiền giảm).'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Trong năm 2020 theo slide bài giảng, quốc gia nào có tỷ lệ lạm phát là 0%?',
+                  options: ['Hoa Kỳ', 'Nhật Bản', 'Mexico', 'Argentina'],
+                  correct: 1,
+                  explain: 'Theo slide 4 Chương 22, năm 2020 Nhật Bản có tỷ lệ lạm phát 0% (Hoa Kỳ 1.2%, Mexico 3.4%, Argentina 32%).'
+                },
+                {
+                  q: 'Khi mức giá chung P tăng lên, giá trị của tiền (1/P) thay đổi như thế nào?',
+                  options: ['Tăng lên', 'Giảm xuống', 'Không đổi', 'Bằng 0'],
+                  correct: 1,
+                  explain: 'Vì P nằm ở mẫu số nên khi P tăng, 1/P giảm: mỗi đồng tiền mua được ít hàng hóa hơn.'
+                }
+              ]
+            },
+            {
+              id: '22.2',
+              title: '22.2. Mô hình Cung – Cầu tiền & Quá trình điều chỉnh',
+              slides: 'Slide 9–17',
+              summary: [
+                '<strong>Cung tiền (<i>MS</i>):</strong> Trong mô hình này, giả định Fed cố định <i>MS</i> ở một mức nhất định bất kể mức giá <i>P</i> → đường <i>MS</i> là đường <em>thẳng đứng</em>.',
+                '<strong>Cầu tiền (<i>MD</i>):</strong> Lượng tài sản thanh khoản mọi người muốn nắm giữ. <i>MD</i> có mối quan hệ <em>nghịch</em> với giá trị tiền (1/<i>P</i>) và quan hệ <em>thuận</em> với mức giá <i>P</i> (giá cao hơn thì cần nhiều tiền hơn để giao dịch) → đường <i>MD</i> dốc xuống theo trục 1/<i>P</i>.',
+                '<strong>Cân bằng & Tác động bơm tiền:</strong> Ban đầu tại <i>MS</i><sub>1</sub> = $1,000, cân bằng ở 1/<i>P</i> = 1/2 (<i>P</i> = 2). Khi Fed bơm tiền gấp đôi lên <i>MS</i><sub>2</sub> = $2,000, cân bằng mới dịch sang phải tại 1/<i>P</i> = 1/4 (<i>P</i> = 4).',
+                '<strong>Cơ chế điều chỉnh:</strong> Tại <i>P</i> cũ, dư cung tiền khiến mọi người chi tiêu/cho vay nhiều hơn → cầu hàng hóa tăng trong khi cung hàng hóa không đổi → <i>P</i> tăng lên cho đến khi thị trường tiền cân bằng trở lại.'
+              ],
+              diagram: 'money-market',
+              formula: 'MS tăng (dịch phải) → Giá trị tiền (1/P) giảm → Mức giá (P) tăng',
+              studentExample: 'Tưởng tượng ký túc xá chỉ bán 100 hộp cơm mỗi trưa. Đột nhiên ai cũng được phát thêm tiền tiêu vặt gấp đôi (bơm tiền <i>MS</i>), mọi người ồ ạt đi mua cơm nhưng số hộp cơm vẫn là 100. Kết quả tất yếu là giá mỗi hộp cơm bị đẩy tăng lên!',
+              exercise: {
+                prompt: '<strong>Phân tích đồ thị (Slide 14–16):</strong> Trên đồ thị Cung – Cầu tiền (trục tung trái là 1/<i>P</i>, trục tung phải là <i>P</i>), nếu <i>MS</i><sub>1</sub> = $1,000 cân bằng tại <i>P</i> = 2, điều gì xảy ra ngay lập tức ở mức <i>P</i> = 2 khi Fed tăng cung tiền lên <i>MS</i><sub>2</sub> = $2,000?',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Tại mức giá cũ <i>P</i> = 2, lượng cung tiền mới ($2,000) lớn hơn lượng cầu tiền ($1,000).',
+                  '<strong>Gợi ý 2:</strong> Mọi người loại bỏ lượng tiền dư thừa bằng cách mua hàng hóa/dịch vụ hoặc cho vay.',
+                  '<strong>Lời giải / Kết luận:</strong> Xuất hiện <strong>dư cung tiền</strong> tại mức giá <i>P</i> = 2. Chi tiêu tăng đẩy cầu hàng hóa tăng, nhưng cung hàng hóa không đổi nên <i>P</i> tăng lên mức cân bằng mới <i>P</i> = 4 (giá trị tiền 1/<i>P</i> giảm từ $1/2$ xuống $1/4$).'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Trong mô hình Cung – Cầu tiền cổ điển, đường cung tiền (MS) có hình dạng như thế nào?',
+                  options: ['Dốc lên từ trái sang phải', 'Dốc xuống từ trái sang phải', 'Nằm ngang', 'Thẳng đứng'],
+                  correct: 3,
+                  explain: 'Fed ấn định lượng cung tiền ở một mức cố định bất kể mức giá P, nên đường MS thẳng đứng.'
+                },
+                {
+                  q: 'Lý thuyết số lượng tiền tệ khẳng định điều gì trong dài hạn?',
+                  options: ['Tốc độ tăng trưởng tiền quyết định tỷ lệ lạm phát', 'Cung tiền quyết định GDP thực', 'Cầu tiền luôn cố định', 'Lạm phát làm tăng giá trị của tiền'],
+                  correct: 0,
+                  explain: 'Lượng tiền sẵn có quyết định mức giá P, và tốc độ tăng trưởng cung tiền quyết định tỷ lệ lạm phát.'
+                }
+              ]
+            },
+            {
+              id: '22.3',
+              title: '22.3. Phân đôi cổ điển, Trung lập tiền & Phương trình MV = PY',
+              slides: 'Slide 18–34',
+              summary: [
+                '<strong>Sự phân đôi cổ điển:</strong> Tách biệt biến <em>danh nghĩa</em> (đo bằng tiền: GDP danh nghĩa, lương <i>W</i>, lãi suất danh nghĩa) và biến <em>thực</em> (đo bằng hiện vật: GDP thực, lương thực <i>W/P</i>, giá tương đối).',
+                '<strong>Ví dụ 2 & 3:</strong> Điện thoại $450, pizza $10 → giá tương đối = 45 pizzas/điện thoại. Lương danh nghĩa <i>W</i> = $15/giờ, mức giá <i>P</i> = 5 → lương thực <i>W/P</i> = 3 đơn vị hàng hóa/giờ.',
+                '<strong>Tính trung lập của tiền:</strong> Trong dài hạn, thay đổi cung tiền chỉ làm biến danh nghĩa thay đổi cùng tỷ lệ, không ảnh hưởng biến thực (Ví dụ 4: giá tăng gấp đôi thành $900/$20 vẫn bằng 45 pizzas; lương thực & việc làm không đổi).',
+                '<strong>Tốc độ lưu thông tiền (<i>V</i>) & Phương trình số lượng:</strong> <i>V</i> = (<i>P</i> × <i>Y</i>) / <i>M</i> ⇒ <i>M</i> × <i>V</i> = <i>P</i> × <i>Y</i>. Nếu <i>V</i> ổn định và <i>Y</i> cố định bởi công nghệ & tài nguyên, <i>M</i> tăng 10% thì <i>P</i> tăng 10%.'
+              ],
+              formula: 'M × V = P × Y   |   V = (P × Y) / M   |   Lương thực = W / P',
+              studentExample: 'Giả sử lương làm thêm của bạn tăng từ 25.000đ/giờ lên 50.000đ/giờ (gấp đôi), nhưng giá phở, tiền trọ, trà sữa cũng tăng đúng gấp đôi. Số bát phở bạn mua được mỗi giờ làm việc (<strong>tiền lương thực</strong>) hoàn toàn không đổi — đó chính là <em>tính trung lập của tiền</em>!',
+              exercise: {
+                prompt: '<strong>Bài tập thực hành 3 (Slide 32–34):</strong> Nền kinh tế sản xuất ngô: năm 2023 có <i>Y</i> = 1,800 giạ, <i>P</i> = $8/giạ, <i>M</i> = $3,600 (<i>V</i> cố định). Năm 2024 Fed tăng <i>M</i> thêm 10% (<i>M</i> = $3,960). Tính lạm phát 2023–2024 khi: (A) <i>Y</i> giữ nguyên 1,800; (B) Công nghệ giúp <i>Y</i> tăng lên 1,950.',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Bước đầu tính <i>V</i> năm 2023: <i>V</i> = (<i>P</i> × <i>Y</i>)/<i>M</i> = (8 × 1,800)/3,600 = 4. Sau đó tính GDP danh nghĩa năm 2024 = <i>M</i><sub>2024</sub> × <i>V</i> = 3,960 × 4 = 15,840.',
+                  '<strong>Gợi ý 2:</strong> Lấy GDP danh nghĩa 2024 chia cho <i>Y</i><sub>2024</sub> để ra <i>P</i><sub>2024</sub>, rồi tính tỷ lệ lạm phát = [(<i>P</i><sub>2024</sub> − 8)/8] × 100%.',
+                  '<strong>Lời giải / Kết luận:</strong><br>• (A) <i>P</i><sub>2024</sub> = 15,840 / 1,800 = $8.80 ⇒ Lạm phát = <strong>10%</strong> (bằng đúng tốc độ tăng cung tiền).<br>• (B) <i>P</i><sub>2024</sub> = 15,840 / 1,950 = $8.12 ⇒ Lạm phát = [(8.12 − 8)/8] × 100 = <strong>1.5%</strong>.'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Theo Ví dụ 5 (Slide 27): Cung tiền $M = \\$10,000$, $Y = 3,000$ pizza, giá $P = \\$10$. Tốc độ lưu thông của tiền <i>V</i> là:',
+                  options: ['0.3', '3', '30', '3.33'],
+                  correct: 1,
+                  explain: 'GDP danh nghĩa P × Y = 10 × 3,000 = $30,000. V = 30,000 / 10,000 = 3.'
+                },
+                {
+                  q: 'Biến nào sau đây là BIẾN THỰC theo sự phân đôi cổ điển?',
+                  options: ['GDP danh nghĩa', 'Tiền lương danh nghĩa', 'Giá tương đối của điện thoại tính theo pizza', 'Mức giá chung P'],
+                  correct: 2,
+                  explain: 'Giá tương đối đo lường hàng hóa này bằng hàng hóa khác (đơn vị hiện vật) nên là biến thực.'
+                }
+              ]
+            },
+            {
+              id: '22.4',
+              title: '22.4. Thuế lạm phát, Hiệu ứng Fisher & 6 Chi phí lạm phát',
+              slides: 'Slide 35–54',
+              summary: [
+                '<strong>Thuế lạm phát:</strong> Chính phủ tăng nguồn thu bằng cách in tiền (ở Mỹ chiếm < 3% thu ngân sách liên bang), đánh gián tiếp vào người giữ tiền vì tiền mất giá.',
+                '<strong>Hiệu ứng Fisher:</strong> Lãi suất danh nghĩa = Lãi suất thực + Tỷ lệ lạm phát. Trong dài hạn, lãi suất danh nghĩa điều chỉnh 1-1 theo lạm phát kỳ vọng để lãi suất thực không đổi.',
+                '<strong>Sai lầm về lạm phát:</strong> Nghĩ rằng lạm phát làm mình nghèo đi vì giá mua tăng — thực tế lạm phát cũng làm tăng thu nhập danh nghĩa.',
+                '<strong>6 chi phí của lạm phát:</strong> (1) <em>Chi phí mòn giày</em> (giữ ít tiền mặt, đi ngân hàng nhiều); (2) <em>Chi phí thực đơn</em> (in bảng giá mới, quảng cáo); (3) <em>Biến động giá tương đối</em> (phân bổ sai nguồn lực); (4) <em>Thuế bị bóp méo</em> (thuế đánh trên thu nhập danh nghĩa); (5) <em>Nhầm lẫn và bất tiện</em>; (6) <em>Tái phân phối của cải tùy tiện</em> (giữa người vay và cho vay khi lạm phát không dự kiến).',
+                '<strong>Giảm phát:</strong> Quy tắc Friedman cho rằng giảm phát nhỏ có thể tốt, nhưng thực tế giảm phát thường gây gánh nặng cho người mắc nợ và đi kèm suy thoái.'
+              ],
+              formula: 'Lãi suất danh nghĩa = Lãi suất thực + Lạm phát  |  Lãi suất thực sau thuế = (1 − t) × i − π',
+              studentExample: 'Bạn gửi tiết kiệm 10 triệu ở ngân hàng, lãi suất danh nghĩa 10%/năm khi lạm phát 0%. Nếu lạm phát tăng lên 10%, ngân hàng nâng lãi danh nghĩa lên 20% (Hiệu ứng Fisher). Tưởng là huề vốn? Không! Nếu Nhà nước đánh thuế 25% trên tiền lãi danh nghĩa, bạn bị thu thuế nhiều hơn nên <strong>lãi suất thực sau thuế</strong> bị giảm xuống!',
+              exercise: {
+                prompt: '<strong>Bài tập thực hành 4 (Slide 45–49):</strong> Gửi $1,000 trong 1 năm, thuế suất thu nhập từ lãi là 25%.<br>TH1: Lạm phát = 0%, lãi danh nghĩa = 10%.<br>TH2: Lạm phát = 10%, lãi danh nghĩa = 20%.<br>Tính lãi suất thực trước thuế, tiền thuế phải trả và lãi suất thực sau thuế cho cả 2 trường hợp.',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Lãi suất thực trước thuế = <i>i</i> − π. Cả hai trường hợp đều cho kết quả bằng nhau (= 10%).',
+                  '<strong>Gợi ý 2:</strong> Thuế tính trên tiền lãi danh nghĩa: TH1 lãi $100 → thuế $25; TH2 lãi $200 → thuế $50. Tính lãi danh nghĩa sau thuế = 0.75 × <i>i</i>, rồi trừ đi π.',
+                  '<strong>Lời giải / Kết luận:</strong><br>• <strong>TH1:</strong> Lãi danh nghĩa sau thuế = 0.75 × 10% = 7.5% ⇒ Lãi thực sau thuế = 7.5% − 0% = <strong>7.5%</strong>.<br>• <strong>TH2:</strong> Lãi danh nghĩa sau thuế = 0.75 × 20% = 15% ⇒ Lãi thực sau thuế = 15% − 10% = <strong>5%</strong>.<br><em>Kết luận:</em> Lạm phát làm tăng gánh nặng thuế và giảm lãi suất thực sau thuế của người tiết kiệm!'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Chi phí phát sinh khi các quán ăn phải in lại menu và nhân viên phải dán lại tem giá do lạm phát gọi là gì?',
+                  options: ['Chi phí mòn giày', 'Chi phí thực đơn', 'Thuế lạm phát', 'Hiệu ứng Fisher'],
+                  correct: 1,
+                  explain: 'Chi phí thực đơn (menu costs) là chi phí doanh nghiệp phải chịu khi điều chỉnh và thông báo giá mới.'
+                },
+                {
+                  q: 'Theo Hiệu ứng Fisher, nếu lạm phát kỳ vọng tăng thêm 3% trong dài hạn thì:',
+                  options: ['Lãi suất thực tăng 3%', 'Lãi suất danh nghĩa tăng 3%', 'Lãi suất danh nghĩa không đổi', 'Thuế lạm phát giảm 3%'],
+                  correct: 1,
+                  explain: 'Hiệu ứng Fisher chỉ ra sự điều chỉnh 1-1 của lãi suất danh nghĩa theo tỷ lệ lạm phát trong dài hạn.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: '23',
+          title: 'Chương 23: Tổng cầu và Tổng cung',
+          shortTitle: 'Ch.23: Tổng cầu & Tổng cung',
+          desc: 'Biến động ngắn hạn, độ dốc & dịch chuyển AD, LRAS, 3 lý thuyết SRAS, 4 bước phân tích cú sốc & các cuộc khủng hoảng.',
+          steps: [
+            {
+              id: '23.1',
+              title: '23.1. Ba thực tế về biến động kinh tế & Mô hình AD–AS',
+              slides: 'Slide 3–9',
+              summary: [
+                '<strong>Dài hạn vs. Ngắn hạn:</strong> GDP thực dài hạn ở Mỹ tăng trung bình ~3%/năm; ngắn hạn dao động quanh xu hướng (<em>Suy thoái</em>: thu nhập thực giảm, thất nghiệp tăng; <em>Khủng hoảng</em>: suy thoái nghiêm trọng).',
+                '<strong>Ba thực tế quan trọng về biến động kinh tế:</strong><br>1. Biến động xảy ra không theo quy luật và khó dự đoán.<br>2. Hầu hết các đại lượng kinh tế vĩ mô (GDP, đầu tư, tiêu dùng...) biến động cùng nhau.<br>3. Khi sản lượng giảm, thất nghiệp tăng.',
+                '<strong>Giới hạn của lý thuyết cổ điển:</strong> Phân đôi cổ điển và tính trung lập của tiền đúng trong dài hạn, nhưng <em>không đúng trong ngắn hạn</em> (trong ngắn hạn, biến danh nghĩa như <i>M</i> và <i>P</i> ảnh hưởng đến biến thực như <i>Y</i> và thất nghiệp <i>u</i>).',
+                '<strong>Mô hình Tổng cầu (AD) – Tổng cung (AS):</strong> Xác định mức giá cân bằng <i>P</i> và sản lượng cân bằng <i>Y</i> (GDP thực) trong ngắn hạn và dài hạn.'
+              ],
+              formula: 'Ngắn hạn: Biến danh nghĩa (MS, P) ảnh hưởng Biến thực (Y, u)  |  Y giảm → Thất nghiệp tăng',
+              studentExample: 'Trong dài hạn (10–20 năm), điểm trung bình học tập của bạn phản ánh đúng năng lực thực chất. Nhưng trong ngắn hạn (1 học kỳ), một tuần bị ốm hay mất ngủ (cú sốc) vẫn làm kết quả thi tụt xuống. Nền kinh tế cũng vậy: mô hình AD–AS giúp giải thích những "cơn sốt" ngắn hạn đó.',
+              exercise: {
+                prompt: '<strong>Câu hỏi nhận diện (Slide 4–8):</strong> Trong một cuộc suy thoái, nếu tổng đầu tư tư nhân giảm mạnh thì tiêu dùng và GDP thực thường diễn biến thế nào, và tỷ lệ thất nghiệp thay đổi ra sao?',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Nhớ lại Thực tế 2: hầu hết các đại lượng kinh tế vĩ mô biến động cùng chiều.',
+                  '<strong>Gợi ý 2:</strong> Nhớ lại Thực tế 3: mối quan hệ giữa sản lượng và thất nghiệp.',
+                  '<strong>Lời giải / Kết luận:</strong> Tiêu dùng và GDP thực cũng <strong>giảm cùng nhau</strong> (Thực tế 2), còn tỷ lệ thất nghiệp <strong>tăng lên</strong> vì doanh nghiệp cắt giảm sản xuất và sa thải lao động (Thực tế 3).'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Thực tế thứ 3 về biến động kinh tế khẳng định điều gì?',
+                  options: ['Biến động kinh tế luôn lặp lại đúng chu kỳ 5 năm', 'Khi sản lượng giảm, thất nghiệp tăng', 'Đầu tư không biến động theo GDP', 'Tiền luôn trung lập trong ngắn hạn'],
+                  correct: 1,
+                  explain: 'Thực tế 3: Khi sản lượng (GDP thực) giảm trong suy thoái, các doanh nghiệp cần ít lao động hơn nên thất nghiệp tăng.'
+                },
+                {
+                  q: 'Trong ngắn hạn, lý thuyết kinh tế cổ điển KHÔNG còn chính xác vì:',
+                  options: ['Đường LRAS dốc xuống', 'Thay đổi của biến danh nghĩa có thể ảnh hưởng đến sản lượng thực và việc làm', 'GDP thực không bao giờ thay đổi', 'Thất nghiệp luôn bằng 0%'],
+                  correct: 1,
+                  explain: 'Trong ngắn hạn, giá cả và tiền lương cứng nhắc khiến biến danh nghĩa tác động đến sản lượng Y và tỷ lệ thất nghiệp.'
+                }
+              ]
+            },
+            {
+              id: '23.2',
+              title: '23.2. Đường Tổng cầu (AD): Độ dốc & Sự dịch chuyển',
+              slides: 'Slide 10–19',
+              summary: [
+                '<strong>Đường AD:</strong> Cho biết lượng hàng hóa và dịch vụ được cầu (<i>Y = C + I + G + NX</i>) tại mỗi mức giá <i>P</i>.',
+                '<strong>Tại sao đường AD dốc xuống? (3 hiệu ứng khi <i>P</i> giảm):</strong><br>1. <em>Hiệu ứng tài sản (<i>P</i> và <i>C</i>):</em> <i>P</i> giảm → giá trị thực của tiền tăng → người tiêu dùng giàu hơn → <i>C</i> tăng.<br>2. <em>Hiệu ứng lãi suất (<i>P</i> và <i>I</i>):</em> <i>P</i> giảm → cần ít tiền mặt hơn → mua trái phiếu → lãi suất giảm → đầu tư <i>I</i> tăng.<br>3. <em>Hiệu ứng tỷ giá hối đoái (<i>P</i> và <i>NX</i>):</em> <i>P</i> giảm → lãi suất giảm → nội tệ xuống giá → hàng nội rẻ hơn → xuất khẩu ròng <i>NX</i> tăng.',
+                '<strong>Sự dịch chuyển đường AD:</strong> Bất kỳ sự kiện nào làm thay đổi <i>C, I, G,</i> hoặc <i>NX</i> tại một mức giá <i>P</i> cho trước (ngoại trừ sự thay đổi của chính <i>P</i>, vốn chỉ gây <em>di chuyển dọc</em> theo đường AD).'
+              ],
+              formula: 'AD: Y = C + I + G + NX  |  P đổi → Di chuyển dọc AD  |  C, I, G, NX đổi → Dịch chuyển AD',
+              studentExample: 'Phân biệt cực dễ: nếu giá cà phê & mọi thứ đều giảm (<i>P</i> giảm), bạn thấy tiền trong ví "có giá" hơn nên mua nhiều hơn → đây là <strong>di chuyển dọc</strong> đường AD (hiệu ứng tài sản). Còn nếu bạn vừa trúng học bổng hoặc được giảm thuế (<i>C</i> tăng tại mọi mức giá) → cả đường AD <strong>dịch chuyển sang phải</strong>!',
+              exercise: {
+                prompt: '<strong>Bài tập thực hành 1 (Slide 18–19):</strong> Điều gì xảy ra với đường AD của Hoa Kỳ trong 4 tình huống: (A) Chính sách tín dụng thuế đầu tư hết hiệu lực; (B) Tỷ giá hối đoái đồng USD giảm; (C) Sự giảm giá <i>P</i> làm tăng giá trị thực tài sản; (D) Thay thế thuế bán hàng bằng thuế mới đánh vào tiền lãi, cổ tức?',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Tách biệt tình huống (C) — đây là thay đổi của chính mức giá <i>P</i>, không phải yếu tố ngoài <i>P</i>.',
+                  '<strong>Gợi ý 2:</strong> (A) ảnh hưởng <i>I</i>; (B) ảnh hưởng <i>NX</i> (USD rẻ giúp xuất khẩu tăng); (D) khuyến khích tiêu dùng thay vì tiết kiệm nên ảnh hưởng <i>C</i>.',
+                  '<strong>Lời giải / Kết luận:</strong><br>• (A) <i>I</i> giảm → <strong>AD dịch sang trái</strong>.<br>• (B) <i>NX</i> tăng → <strong>AD dịch sang phải</strong>.<br>• (C) <strong>Di chuyển dọc xuống dưới</strong> trên đường AD (hiệu ứng tài sản).<br>• (D) Tiết kiệm kém hấp dẫn hơn → <i>C</i> tăng → <strong>AD dịch sang phải</strong>.'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Khi mức giá chung P giảm làm giảm lãi suất, khiến đồng USD mất giá và kích thích xuất khẩu ròng NX, đó là:',
+                  options: ['Hiệu ứng tài sản', 'Hiệu ứng lãi suất', 'Hiệu ứng tỷ giá hối đoái', 'Hiệu ứng Fisher'],
+                  correct: 2,
+                  explain: 'Chuỗi tác động P giảm → lãi suất giảm → đồng tiền xuống giá → NX tăng là Hiệu ứng tỷ giá hối đoái.'
+                },
+                {
+                  q: 'Sự kiện nào sau đây làm đường AD dịch chuyển sang TRÁI?',
+                  options: ['Thị trường chứng khoán bùng nổ', 'Chính phủ cắt giảm chi tiêu quốc phòng (G giảm)', 'Mức giá chung P tăng lên', 'Chính phủ giảm thuế thu nhập cá nhân'],
+                  correct: 1,
+                  explain: 'G giảm trực tiếp làm tổng cầu giảm tại mọi mức giá, kéo đường AD dịch sang trái (P tăng chỉ gây trượt dọc AD).'
+                }
+              ]
+            },
+            {
+              id: '23.3',
+              title: '23.3. Đường Tổng cung dài hạn (LRAS) & ngắn hạn (SRAS)',
+              slides: 'Slide 20–39',
+              summary: [
+                '<strong>Đường LRAS thẳng đứng tại <i>Y<sub>N</sub></i>:</strong> <i>Y<sub>N</sub></i> là mức sản lượng tự nhiên (tiềm năng / toàn dụng nguồn lực), được xác định bởi <em>lao động (<i>L</i>), vốn (<i>K, H</i>), tài nguyên thiên nhiên và công nghệ</em> — không phụ thuộc vào <i>P</i>. (Ví dụ 2: Tăng nhập cư làm <i>L</i> tăng → LRAS dịch phải).',
+                '<strong>Đường SRAS dốc lên (trong 1–2 năm):</strong> Khi <i>P</i> cao hơn <i>P<sub>E</sub></i> (mức giá kỳ vọng), sản lượng <i>Y</i> > <i>Y<sub>N</sub></i>. Giải thích bởi 3 lý thuyết:<br>1. <em>Tiền lương cứng nhắc:</em> Hợp đồng/chuẩn mực khiến lương danh nghĩa chậm đổi; <i>P</i> > <i>P<sub>E</sub></i> → lợi nhuận tăng → tăng <i>Y</i>.<br>2. <em>Giá cả cứng nhắc:</em> Do chi phí thực đơn, nhiều DN chưa kịp tăng giá khi <i>P</i> tăng bất ngờ → bán được nhiều hàng hơn → tăng <i>Y</i>.<br>3. <em>Nhận thức sai lầm:</em> DN nhầm tưởng giá chung tăng là giá tương đối sản phẩm mình tăng → tăng sản lượng.',
+                '<strong>Phương trình SRAS:</strong> <i>Y</i> = <i>Y<sub>N</sub></i> + <i>a</i>(<i>P</i> − <i>P<sub>E</sub></i>) với <i>a</i> > 0. Mọi yếu tố dịch chuyển LRAS đều dịch chuyển SRAS; ngoài ra <strong><i>P<sub>E</sub></i> tăng</strong> làm <strong>SRAS dịch sang trái</strong>.',
+                '<strong>Cân bằng dài hạn:</strong> Giao điểm của <i>AD, SRAS, LRAS</i> tại <i>P<sub>E</sub></i> = <i>P</i>, <i>Y</i> = <i>Y<sub>N</sub></i>, thất nghiệp ở mức tự nhiên.'
+              ],
+              diagram: 'ad-as',
+              formula: 'SRAS: Y = Y_N + a(P − P_E)  (a > 0)   |   Cân bằng dài hạn: P = P_E và Y = Y_N',
+              studentExample: 'Một quán phở ký hợp đồng trả lương nhân viên cố định 1 năm dựa trên dự đoán lạm phát thấp (<i>P<sub>E</sub></i>). Nếu giá cả thị trường bất ngờ tăng cao (<i>P</i> > <i>P<sub>E</sub></i>), doanh thu bán phở tăng trong khi tiền lương trả nhân viên chưa tăng kịp → quán có động lực thuê thêm người và bán nhiều tô phở hơn (<i>Y</i> > <i>Y<sub>N</sub></i>).',
+              exercise: {
+                prompt: '<strong>Phân tích cân bằng (Slide 37–39):</strong> Nếu người lao động và doanh nghiệp điều chỉnh tăng mức giá kỳ vọng <i>P<sub>E</sub></i> lên cao hơn, đường SRAS sẽ dịch chuyển theo hướng nào và tại sao?',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Khi <i>P<sub>E</sub></i> tăng, người lao động sẽ đòi mức lương danh nghĩa như thế nào khi đàm phán hợp đồng?',
+                  '<strong>Gợi ý 2:</strong> Chi phí sản xuất tăng tại mọi mức giá <i>P</i> hiện hành sẽ ảnh hưởng ra sao đến lượng cung <i>Y</i>?',
+                  '<strong>Lời giải / Kết luận:</strong> Khi <i>P<sub>E</sub></i> tăng, người lao động và DN ấn định mức lương danh nghĩa cao hơn. Tại mỗi mức giá <i>P</i>, sản xuất kém lợi nhuận hơn nên <i>Y</i> giảm — đường <strong>SRAS dịch chuyển sang trái</strong>.'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Yếu tố nào sau đây KHÔNG làm dịch chuyển đường LRAS?',
+                  options: ['Tiến bộ công nghệ mới', 'Gia tăng nguồn lao động nhập cư', 'Sự gia tăng của mức giá kỳ vọng P_E', 'Phát hiện mỏ khoáng sản mới'],
+                  correct: 2,
+                  explain: 'Mức giá kỳ vọng P_E chỉ làm dịch chuyển đường SRAS trong ngắn hạn, không làm thay đổi năng lực sản xuất dài hạn Y_N (LRAS).'
+                },
+                {
+                  q: 'Trong phương trình Y = Y_N + a(P − P_E), nếu mức giá thực tế P THẤP HƠN mức giá kỳ vọng P_E thì:',
+                  options: ['Y > Y_N', 'Y < Y_N', 'Y = Y_N', 'LRAS dịch sang trái'],
+                  correct: 1,
+                  explain: 'Vì a > 0 và (P − P_E) < 0 nên sản lượng Y sẽ nhỏ hơn mức sản lượng tự nhiên Y_N.'
+                }
+              ]
+            },
+            {
+              id: '23.4',
+              title: '23.4. Phân tích biến động kinh tế & Các cú sốc lịch sử',
+              slides: 'Slide 40–63',
+              summary: [
+                '<strong>Bốn bước phân tích biến động kinh tế:</strong> (1) Xác định sự kiện dịch chuyển AD hay AS; (2) Xác định hướng dịch chuyển; (3) Tìm cân bằng ngắn hạn mới ($Y, P$); (4) Theo dõi điều chỉnh sang cân bằng dài hạn mới.',
+                '<strong>Cú sốc AD (Ví dụ 3 — Sụp đổ chứng khoán):</strong> <i>C</i> giảm → AD dịch trái → ngắn hạn <i>P, Y</i> giảm, thất nghiệp tăng → dài hạn <i>P<sub>E</sub></i> giảm → SRAS dịch phải → <i>Y</i> về lại <i>Y<sub>N</sub></i> với <i>P</i> thấp hơn. (Ngược lại trong Bài tập 2: Canada bùng nổ → <i>NX</i> tăng → AD dịch phải → dài hạn SRAS dịch trái, <i>P</i> cao hơn).',
+                '<strong>Cú sốc AS bất lợi (Ví dụ 4 — Giá dầu tăng):</strong> SRAS dịch trái → ngắn hạn <i>P</i> tăng, <i>Y</i> giảm → <strong>Đình lạm (Stagflation)</strong>. Nếu không can thiệp, lương giảm đưa SRAS về chỗ cũ; nếu kích cầu AD dịch phải thì <i>Y</i> về <i>Y<sub>N</sub></i> nhưng <i>P</i> tăng vĩnh viễn.',
+                '<strong>Case Study tiêu biểu:</strong><br>• <em>Đại suy thoái 1929–33:</em> Cung tiền -28%, cổ phiếu -90%, <i>Y</i> -26%, <i>P</i> -22%, thất nghiệp 3%→25%.<br>• <em>Thế chiến II 1939–44:</em> Chi tiêu CP tăng mạnh, <i>Y</i> +90%, thất nghiệp 17%→1%.<br>• <em>Đại khủng hoảng 2008–09:</em> Sụp đổ nhà ở & chứng khoán thế chấp, <i>Y</i> -4.2%, thất nghiệp 4.4%→10.0% (xây dựng 20.6%); gói cứu trợ Kho bạc $700 tỷ + kích thích $787 tỷ + Fed hạ lãi suất ~0 & QE.<br>• <em>Cú sốc dầu 1970s:</em> 1973–75 (giá dầu +138%, CPI +21%, GDP -0.7%); 1978–80 (dầu +99%, CPI +26%).<br>• <em>Covid-19 (2020):</em> Cả AD và AS cùng dịch trái; việc làm giảm 61.1%→51.3%, thất nghiệp 14.8% (4/2020); Đạo luật CARES $2 nghìn tỷ (10% GDP) + gói $900 tỷ & $1.9 nghìn tỷ → lạm phát 7.5% (1/2022).'
+              ],
+              formula: 'Đình lạm (Stagflation) = SRAS dịch trái → Sản lượng (Y) giảm + Mức giá (P) tăng',
+              studentExample: 'Khi giá xăng/dầu tăng vọt (cú sốc cung bất lợi), chi phí vận chuyển trà sữa, rau củ tăng lên làm quán xá thu hẹp bán hàng (<i>Y</i> giảm) đồng thời tăng giá bán (<i>P</i> tăng) — đó chính là <strong>đình lạm</strong>. Nếu Nhà nước bơm thêm tiền kích cầu để cứu tăng trưởng, hàng hóa có thể bán lại bình thường nhưng mặt bằng giá sẽ neo ở mức cao mới!',
+              exercise: {
+                prompt: '<strong>Bài tập thực hành 2 (Slide 45–46):</strong> Nền kinh tế Hoa Kỳ đang ở trạng thái cân bằng dài hạn (điểm A). Giả sử nền kinh tế Canada (đối tác thương mại lớn) bất ngờ bùng nổ mạnh mẽ. Hãy phân tích tác động ngắn hạn và dài hạn lên GDP thực, mức giá và thất nghiệp của Hoa Kỳ.',
+                hints: [
+                  '<strong>Gợi ý 1:</strong> Bước 1 & 2: Người Canada giàu lên sẽ mua nhiều hàng Mỹ hơn → xuất khẩu ròng <i>NX</i> của Mỹ tăng → đường AD dịch chuyển sang phải.',
+                  '<strong>Gợi ý 2:</strong> Bước 3 (Ngắn hạn tại B): <i>P</i> tăng, <i>Y</i> > <i>Y<sub>N</sub></i>, thất nghiệp giảm dưới mức tự nhiên. Bước 4 (Dài hạn): Mức giá kỳ vọng <i>P<sub>E</sub></i> tăng lên làm tiền lương tăng → SRAS dịch chuyển hướng nào?',
+                  '<strong>Lời giải / Kết luận:</strong> Ngắn hạn: AD dịch phải → <i>P</i> và <i>Y</i> tăng, thất nghiệp giảm. Dài hạn: <i>P<sub>E</sub></i> tăng khiến <strong>SRAS dịch sang trái</strong> cho đến điểm cân bằng mới C trên LRAS → <strong><i>Y</i> và thất nghiệp trở lại mức tự nhiên ban đầu, nhưng mức giá <i>P</i> cao hơn</strong>.'
+                ]
+              },
+              quickChecks: [
+                {
+                  q: 'Hiện tượng "đình lạm" (stagflation) xảy ra khi:',
+                  options: ['Đường AD dịch chuyển sang phải', 'Đường SRAS dịch chuyển sang trái (sản lượng giảm, giá cả tăng)', 'Đường LRAS dịch chuyển sang phải', 'Cung tiền giảm mạnh'],
+                  correct: 1,
+                  explain: 'Đình lạm là thời kỳ sản lượng giảm (đình trệ) và giá cả tăng (lạm phát) do đường SRAS dịch chuyển sang trái.'
+                },
+                {
+                  q: 'Trong suy thoái do Covid-19 năm 2020, mô hình AD–AS cho thấy:',
+                  options: ['Chỉ đường AD dịch sang phải', 'Chỉ đường SRAS dịch sang phải', 'Cả đường AD và đường AS cùng dịch chuyển sang trái', 'Đường LRAS thẳng đứng dịch sang phải'],
+                  correct: 2,
+                  explain: 'Lệnh đóng cửa và tâm lý tránh lây nhiễm khiến cả cầu tiêu dùng (AD) và khả năng cung ứng (AS) đồng thời sụt giảm mạnh (cùng dịch trái).'
+                }
+              ]
+            }
+          ]
+        }
+      ];
+
+      /* =========================================================
+         2. QUIZ BANK (54 Questions: 18 per Chapter, Slide-Grounded)
+         ========================================================= */
+      const QUIZ_QUESTIONS = [
+        // --- CHƯƠNG 21 (18 câu) ---
+        {
+          id: 'q21_1', ch: '21', topic: '21.1. Ý nghĩa & Chức năng tiền',
+          q: 'Vấn đề lớn nhất của nền kinh tế "hàng đổi hàng" (barter) mà việc sử dụng tiền giải quyết được là gì?',
+          options: ['Thiếu hàng hóa xa xỉ', 'Đòi hỏi sự trùng hợp về nhu cầu và lãng phí thời gian tìm kiếm', 'Lạm phát quá cao', 'Ngân hàng không có dự trữ'],
+          ans: 1,
+          hint: 'Nhớ lại Slide 3: hai người phải có đúng thứ mà người kia muốn.',
+          exp: 'Hàng đổi hàng đòi hỏi sự trùng hợp về nhu cầu (khó xảy ra) và lãng phí nguồn lực thời gian tìm người trao đổi.'
+        },
+        {
+          id: 'q21_2', ch: '21', topic: '21.1. Ý nghĩa & Chức năng tiền',
+          q: 'Khi bạn nhìn bảng giá tại siêu thị để so sánh giá trị giữa một chiếc áo và một đôi giày, tiền đang thực hiện chức năng nào?',
+          options: ['Phương tiện trao đổi', 'Đơn vị hạch toán', 'Cất trữ giá trị', 'Tạo đòn bẩy tài chính'],
+          ans: 1,
+          hint: 'Chức năng dùng làm thước đo để yết giá và ghi nợ.',
+          exp: 'Đơn vị hạch toán là thước đo mà mọi người sử dụng để yết giá và ghi nợ.'
+        },
+        {
+          id: 'q21_3', ch: '21', topic: '21.1. Ý nghĩa & Chức năng tiền',
+          q: 'Khái niệm "Tính thanh khoản" của một tài sản được hiểu là:',
+          options: ['Mức sinh lời hàng năm của tài sản', 'Tổng giá trị của tài sản và tiền mặt', 'Sự dễ dàng chuyển đổi tài sản đó sang phương tiện trao đổi', 'Tỷ lệ dự trữ bắt buộc của ngân hàng'],
+          ans: 2,
+          hint: 'Tiền mặt có tính thanh khoản cao nhất, nhà đất có tính thanh khoản thấp hơn.',
+          exp: 'Tính thanh khoản là sự dễ dàng mà một tài sản có thể được chuyển đổi sang phương tiện trao đổi trong nền kinh tế.'
+        },
+        {
+          id: 'q21_4', ch: '21', topic: '21.1. Ý nghĩa & Chức năng tiền',
+          q: 'Ví dụ nào sau đây là "tiền hàng hóa" (commodity money)?',
+          options: ['Tờ 100 đô la Mỹ', 'Tiền gửi trong tài khoản séc', 'Thuốc lá trong các trại tù binh và tiền xu bằng vàng', 'Hạn mức thẻ tín dụng'],
+          ans: 2,
+          hint: 'Tiền hàng hóa là thứ có giá trị nội tại ngay cả khi không dùng làm tiền.',
+          exp: 'Vàng và thuốc lá trong trại tù binh có giá trị nội tại ngay cả khi không được sử dụng làm tiền (Slide 7).'
+        },
+        {
+          id: 'q21_5', ch: '21', topic: '21.1. Ý nghĩa & Chức năng tiền',
+          q: 'Tiền pháp lệnh (fiat money) có đặc điểm nào sau đây?',
+          options: ['Có giá trị nội tại rất cao', 'Được sử dụng làm tiền theo sắc lệnh của chính phủ và không có giá trị nội tại', 'Luôn được bảo chứng 100% bằng vàng', 'Chỉ bao gồm tiền xu kim loại'],
+          ans: 1,
+          hint: 'Ví dụ điển hình trong slide là đồng đô la Mỹ.',
+          exp: 'Tiền pháp lệnh không có giá trị nội tại, được sử dụng làm tiền theo sắc lệnh của chính phủ.'
+        },
+        {
+          id: 'q21_6', ch: '21', topic: '21.1. Ý nghĩa & Chức năng tiền',
+          q: 'Trong Bài tập thực hành 1 (Slide 10–11): Tiền mặt $150, tài khoản tiết kiệm $300, thẻ tín dụng $200, tài khoản séc $350, tiền gửi kỳ hạn $75, hưu trí hạn chế $175, quỹ thị trường tiền tệ $400. Giá trị M2 bằng:',
+          options: ['$800', '$1,275', '$1,475', '$1,650'],
+          ans: 1,
+          hint: 'Loại trừ hạn mức thẻ tín dụng ($200) và tài khoản hưu trí bị hạn chế ($175).',
+          exp: 'M2 = (150 + 350 + 300) + 75 + 400 = $1,275.'
+        },
+        {
+          id: 'q21_7', ch: '21', topic: '21.2. Fed & FOMC',
+          q: 'Hội đồng Thống đốc của Hệ thống Dự trữ Liên bang (Fed) gồm bao nhiêu thành viên và nhiệm kỳ bao lâu?',
+          options: ['5 thành viên, nhiệm kỳ 4 năm', '7 thành viên, nhiệm kỳ 14 năm', '12 thành viên, nhiệm kỳ 10 năm', '7 thành viên, nhiệm kỳ 7 năm'],
+          ans: 1,
+          hint: 'Họ do Tổng thống bổ nhiệm và Thượng viện phê chuẩn, đặt tại Washington, DC.',
+          exp: 'Hội đồng Thống đốc gồm 7 thành viên với nhiệm kỳ 14 năm (Slide 13).'
+        },
+        {
+          id: 'q21_8', ch: '21', topic: '21.2. Fed & FOMC',
+          q: 'Trong Ủy ban Thị trường Mở Liên bang (FOMC), ai có quyền bỏ phiếu quyết định chính sách tiền tệ?',
+          options: ['Chỉ 7 thành viên Hội đồng Thống đốc', 'Tất cả 12 chủ tịch ngân hàng khu vực', '7 thành viên Hội đồng Thống đốc + 5 trong 12 chủ tịch ngân hàng khu vực', 'Tổng thống và Bộ trưởng Tài chính'],
+          ans: 2,
+          hint: 'Cả 12 chủ tịch khu vực đều tham dự họp, nhưng chỉ một nhóm được bỏ phiếu.',
+          exp: 'FOMC gồm tất cả 7 thành viên Hội đồng Thống đốc cộng với 5 trong số 12 chủ tịch ngân hàng khu vực có quyền bỏ phiếu (Slide 15).'
+        },
+        {
+          id: 'q21_9', ch: '21', topic: '21.2. Fed & FOMC',
+          q: 'Khi Fed thực hiện Nghiệp vụ thị trường mở (OMO) bằng cách MUA trái phiếu chính phủ Hoa Kỳ từ công chúng, cung tiền sẽ:',
+          options: ['Giảm xuống', 'Tăng lên', 'Không đổi', 'Bằng đúng 0'],
+          ans: 1,
+          hint: 'Fed trả tiền cho người bán trái phiếu bằng những đồng đô la mới tạo ra.',
+          exp: 'Mua trái phiếu chính phủ qua OMO bơm thêm đô la vào nền kinh tế, làm tăng cung tiền.'
+        },
+        {
+          id: 'q21_10', ch: '21', topic: '21.3. Dự trữ & Số nhân tiền',
+          q: 'Trong Ví dụ 1 (Slide 18–25), có $5,000 tiền mặt ban đầu. Nếu hệ thống ngân hàng dự trữ một phần với tỷ lệ dự trữ R = 20%, tổng cung tiền tối đa tạo ra là:',
+          options: ['$5,000', '$9,000', '$20,000', '$25,000'],
+          ans: 3,
+          hint: 'Tính số nhân tiền 1/R = 1/0.2 = 5, rồi nhân với $5,000 dự trữ.',
+          exp: 'Số nhân tiền = 1/0.2 = 5. Do đó $5,000 dự trữ tạo ra tổng cung tiền tối đa 5 × $5,000 = $25,000.'
+        },
+        {
+          id: 'q21_11', ch: '21', topic: '21.3. Dự trữ & Số nhân tiền',
+          q: 'Phát biểu nào sau đây ĐÚNG về hệ thống ngân hàng dự trữ một phần?',
+          options: ['Tạo ra cả tiền lẫn của cải thực cho xã hội', 'Tạo ra tiền, nhưng không tạo ra của cải', 'Không ảnh hưởng đến cung tiền', 'Số nhân tiền tăng khi tỷ lệ dự trữ R tăng'],
+          ans: 1,
+          hint: 'Người đi vay nhận thêm tiền mặt (tài sản) nhưng đồng thời gánh thêm khoản nợ tương ứng.',
+          exp: 'Hệ thống ngân hàng dự trữ một phần tạo ra tiền, nhưng không tạo ra của cải (Slide 22).'
+        },
+        {
+          id: 'q21_12', ch: '21', topic: '21.3. Dự trữ & Số nhân tiền',
+          q: 'Trong Bài tập thực hành 2 (Slide 27–29): Hakeem tìm thấy $50 dưới ghế và gửi vào tài khoản séc. Nếu tỷ lệ dự trữ R = 5%, mức tăng TỐI ĐA của cung tiền là bao nhiêu?',
+          options: ['$450', '$950', '$1,000', '$500'],
+          ans: 1,
+          hint: 'Số nhân = 1/0.05 = 20. Tiền gửi tăng $1,000, nhưng đừng quên trừ $50 tiền mặt đã gửi vào!',
+          exp: 'Tiền gửi mới tăng tối đa 20 × $50 = $1,000, trừ đi $50 tiền mặt giảm đi → cung tiền tăng tối đa $950.'
+        },
+        {
+          id: 'q21_13', ch: '21', topic: '21.3. Dự trữ & Số nhân tiền',
+          q: 'Trên tài khoản hình chữ T của một ngân hàng thương mại, khoản mục nào nằm bên "Nợ phải trả"?',
+          options: ['Dự trữ tại ngân hàng', 'Các khoản cho vay khách hàng', 'Tiền gửi của khách hàng', 'Trái phiếu chính phủ ngân hàng nắm giữ'],
+          ans: 2,
+          hint: 'Ngân hàng nợ người gửi tiền số tiền họ đã gửi vào.',
+          exp: 'Tiền gửi là số tiền ngân hàng nợ khách hàng nên nằm bên Nợ phải trả; Dự trữ, Cho vay, Chứng khoán nằm bên Tài sản.'
+        },
+        {
+          id: 'q21_14', ch: '21', topic: '21.4. Đòn bẩy & Công cụ Fed',
+          q: 'Ngân hàng Quốc dân trong thực tế (Slide 31) có Tổng tài sản $2,000 và Vốn chủ sở hữu $100 (Tỷ lệ đòn bẩy = 20). Nếu tài sản ngân hàng TĂNG giá trị 5%, vốn của ngân hàng sẽ:',
+          options: ['Tăng 5% lên $105', 'Tăng gấp đôi từ $100 lên $200', 'Giảm về $0', 'Không thay đổi'],
+          ans: 1,
+          hint: '5% của $2,000 là $100, cộng thẳng vào phần vốn vì nợ không đổi.',
+          exp: 'Tài sản tăng 5% ($100) lên $2,100 trong khi nợ vẫn là $1,900, nên vốn chủ sở hữu tăng từ $100 lên $200 (gấp đôi).'
+        },
+        {
+          id: 'q21_15', ch: '21', topic: '21.4. Đòn bẩy & Công cụ Fed',
+          q: 'Nếu giá trị tài sản của ngân hàng trên (với đòn bẩy = 20) giảm NHIỀU HƠN 5%, điều gì xảy ra?',
+          options: ['Ngân hàng có lợi nhuận cao hơn', 'Vốn ngân hàng âm và ngân hàng bị coi là mất khả năng thanh toán', 'Tỷ lệ dự trữ giảm xuống 0%', 'Cung tiền tự động tăng gấp đôi'],
+          ans: 1,
+          hint: 'Khi tài sản nhỏ hơn tổng nợ, vốn chủ sở hữu trở thành số âm.',
+          exp: 'Giảm hơn 5% khiến vốn ngân hàng âm và ngân hàng mất khả năng thanh toán (Slide 32).'
+        },
+        {
+          id: 'q21_16', ch: '21', topic: '21.4. Đòn bẩy & Công cụ Fed',
+          q: 'Công cụ nào của Fed tác động trực tiếp đến TỶ LỆ DỰ TRỮ (R) và được coi là một trong những công cụ quan trọng nhất từ năm 2008?',
+          options: ['Nghiệp vụ thị trường mở (OMO)', 'Cơ chế đấu thầu kỳ hạn', 'Trả lãi cho dự trữ', 'In tiền xu mới'],
+          ans: 2,
+          hint: 'Fed trả lãi cho khoản dự trữ các ngân hàng gửi tại Fed (áp dụng từ 2008).',
+          exp: 'Trả lãi cho dự trữ (2008) là một trong những công cụ quan trọng nhất tác động đến tỷ lệ dự trữ R (Slide 38).'
+        },
+        {
+          id: 'q21_17', ch: '21', topic: '21.4. Đòn bẩy & Công cụ Fed',
+          q: 'Hoảng loạn ngân hàng (bank run) giai đoạn 1929–1933 tại Hoa Kỳ đã khiến cung tiền giảm bao nhiêu phần trăm?',
+          options: ['5%', '10%', '28%', '50%'],
+          ans: 2,
+          hint: 'Xem Slide 41: con số gắn liền với cuộc Đại suy thoái.',
+          exp: 'Làn sóng tháo chạy và đóng cửa ngân hàng giai đoạn 1929–1933 khiến cung tiền giảm 28%, góp phần làm trầm trọng thêm Đại suy thoái.'
+        },
+        {
+          id: 'q21_18', ch: '21', topic: '21.4. Đòn bẩy & Công cụ Fed',
+          q: 'Lãi suất quỹ liên bang (federal funds rate) là gì, và nó thay đổi thế nào khi Fed BÁN trái phiếu chính phủ?',
+          options: ['Lãi suất cho doanh nghiệp vay dài hạn; giảm khi Fed bán trái phiếu', 'Lãi suất các ngân hàng cho nhau vay qua đêm; tăng khi Fed bán trái phiếu', 'Lãi suất thẻ tín dụng; không đổi khi Fed bán trái phiếu', 'Lãi suất trái phiếu kho bạc 30 năm; giảm khi Fed bán trái phiếu'],
+          ans: 1,
+          hint: 'Xem Ví dụ 3 (Slide 44): Fed bán trái phiếu rút dự trữ khỏi hệ thống.',
+          exp: 'Lãi suất quỹ liên bang là lãi suất vay qua đêm giữa các ngân hàng. Bán trái phiếu rút dự trữ làm cung quỹ liên bang giảm, khiến rf tăng.'
+        },
+
+        // --- CHƯƠNG 22 (18 câu) ---
+        {
+          id: 'q22_1', ch: '22', topic: '22.1. Lạm phát & Giá trị tiền',
+          q: 'Trong giai đoạn 1935–2021, tỷ lệ lạm phát trung bình hàng năm của Hoa Kỳ là khoảng:',
+          options: ['1.2%', '3.5%', '7.8%', '12%'],
+          ans: 1,
+          hint: 'Xem Slide 3 Chương 22.',
+          exp: 'Từ 1935–2021 lạm phát trung bình ở Mỹ là 3.5%/năm (riêng 1970–1980 là 7.8%/năm, 2022 là >7%).'
+        },
+        {
+          id: 'q22_2', ch: '22', topic: '22.1. Lạm phát & Giá trị tiền',
+          q: 'Trong Ví dụ 1 (Slide 7–8): Giá một chiếc bánh nướng tăng từ $4 (2021) lên $5 (2022). Giá trị của tiền (1/P) năm 2022 là:',
+          options: ['1/4 chiếc bánh', '1/5 chiếc bánh', '4 chiếc bánh', '5 chiếc bánh'],
+          ans: 1,
+          hint: 'Với 1 đô la năm 2022 mua được bao nhiêu phần chiếc bánh giá $5?',
+          exp: 'Giá trị của tiền = 1/P = 1/5 chiếc bánh (giảm so với mức 1/4 chiếc bánh năm 2021).'
+        },
+        {
+          id: 'q22_3', ch: '22', topic: '22.2. Mô hình MS - MD',
+          q: 'Nếu mọi yếu tố khác giữ nguyên, lượng tiền được cầu (MD) có mối quan hệ như thế nào với mức giá P và giá trị của tiền (1/P)?',
+          options: ['Thuận với cả P và 1/P', 'Nghịch với P và thuận với 1/P', 'Thuận với P và nghịch với 1/P', 'Không phụ thuộc vào P hay 1/P'],
+          ans: 2,
+          hint: 'Khi giá hàng hóa P cao hơn, bạn cần mang theo nhiều tiền hơn để mua sắm.',
+          exp: 'Lượng tiền được cầu có mối quan hệ thuận với P và mối quan hệ nghịch với giá trị của tiền 1/P (Slide 10).'
+        },
+        {
+          id: 'q22_4', ch: '22', topic: '22.2. Mô hình MS - MD',
+          q: 'Trong mô hình Cung – Cầu tiền (Slide 15), khi Fed tăng cung tiền từ $1,000 lên $2,000, tại mức giá ban đầu sẽ xảy ra hiện tượng gì?',
+          options: ['Thiếu hụt tiền, mức giá P giảm', 'Dư cung tiền, mọi người tăng chi tiêu làm P tăng lên', 'Cung hàng hóa tự động tăng gấp đôi', 'Đường MD dịch chuyển sang trái'],
+          ans: 1,
+          hint: 'Quá trình điều chỉnh ở Slide 16: dư cung tiền -> tăng cầu hàng hóa -> giá tăng.',
+          exp: 'Tại P ban đầu xảy ra dư cung tiền; mọi người chi tiêu/cho vay lượng tiền thừa khiến cầu hàng hóa tăng, đẩy P tăng và 1/P giảm.'
+        },
+        {
+          id: 'q22_5', ch: '22', topic: '22.3. Phân đôi cổ điển & MV = PY',
+          q: 'Theo sự phân đôi cổ điển, biến nào dưới đây là BIẾN DANH NGHĨA?',
+          options: ['GDP thực', 'Tiền lương thực (W/P)', 'Lãi suất thực', 'Tiền lương danh nghĩa (số đô la/giờ)'],
+          ans: 3,
+          hint: 'Biến danh nghĩa được đo lường bằng đơn vị tiền tệ.',
+          exp: 'Tiền lương danh nghĩa đo bằng đô la/giờ là biến danh nghĩa; GDP thực, lương thực, lãi suất thực đo bằng sản lượng/hiện vật.'
+        },
+        {
+          id: 'q22_6', ch: '22', topic: '22.3. Phân đôi cổ điển & MV = PY',
+          q: 'Trong Ví dụ 2 (Slide 19): Giá điện thoại thông minh là $450, giá một chiếc pizza là $10. Giá tương đối của điện thoại tính theo pizza là:',
+          options: ['1/45 pizza', '45 pizzas', '$45', '450 pizzas'],
+          ans: 1,
+          hint: 'Lấy giá điện thoại chia cho giá pizza.',
+          exp: 'Giá tương đối = $450 / $10 = 45 pizzas cho mỗi chiếc điện thoại.'
+        },
+        {
+          id: 'q22_7', ch: '22', topic: '22.3. Phân đôi cổ điển & MV = PY',
+          q: 'Trong Ví dụ 3 (Slide 20): Tiền lương danh nghĩa W = $15/giờ và mức giá P = $5/đơn vị hàng hóa. Tiền lương thực bằng:',
+          options: ['$75/giờ', '3 đơn vị hàng hóa/giờ', '1/3 đơn vị hàng hóa/giờ', '10 đơn vị hàng hóa/giờ'],
+          ans: 1,
+          hint: 'Tiền lương thực = W / P.',
+          exp: 'Tiền lương thực = W / P = ($15/giờ) / ($5/đơn vị) = 3 đơn vị hàng hóa mỗi giờ.'
+        },
+        {
+          id: 'q22_8', ch: '22', topic: '22.3. Phân đôi cổ điển & MV = PY',
+          q: 'Theo nguyên lý "Tính trung lập của tiền", nếu ngân hàng trung ương tăng gấp đôi cung tiền trong dài hạn thì:',
+          options: ['Tiền lương thực tăng gấp đôi', 'Tổng số việc làm tăng gấp đôi', 'Mức giá và tiền lương danh nghĩa tăng gấp đôi, còn tiền lương thực và việc làm không đổi', 'Giá tương đối tăng gấp đôi'],
+          ans: 2,
+          hint: 'Xem Bài tập thực hành 1 (Slide 24).',
+          exp: 'Thay đổi cung tiền trong dài hạn làm biến danh nghĩa (W, P) tăng gấp đôi, nhưng không ảnh hưởng đến biến thực (W/P, việc làm).'
+        },
+        {
+          id: 'q22_9', ch: '22', topic: '22.3. Phân đôi cổ điển & MV = PY',
+          q: 'Trong Bài tập thực hành 2 (Slide 28): Nền kinh tế sản xuất 1,800 giạ ngô, giá ngô $8/giạ, cung tiền M = $3,600. Tốc độ lưu thông tiền tệ V bằng:',
+          options: ['2', '4', '8', '0.25'],
+          ans: 1,
+          hint: 'V = (P × Y) / M.',
+          exp: 'GDP danh nghĩa = 8 × 1,800 = $14,400. Tốc độ lưu thông V = 14,400 / 3,600 = 4.'
+        },
+        {
+          id: 'q22_10', ch: '22', topic: '22.3. Phân đôi cổ điển & MV = PY',
+          q: 'Trong Bài tập thực hành 3B (Slide 34): V = 4 cố định, cung tiền năm 2024 tăng 10% lên $3,960, đồng thời tiến bộ công nghệ giúp sản lượng ngô Y tăng từ 1,800 lên 1,950 giạ. Mức giá P năm 2024 và tỷ lệ lạm phát là:',
+          options: ['P = $8.80; lạm phát 10%', 'P = $8.12; lạm phát 1.5%', 'P = $8.00; lạm phát 0%', 'P = $9.00; lạm phát 12.5%'],
+          ans: 1,
+          hint: 'GDP danh nghĩa 2024 = 3,960 × 4 = 15,840. Chia cho Y = 1,950 để tìm P.',
+          exp: 'P_2024 = 15,840 / 1,950 = $8.12. Tỷ lệ lạm phát = [(8.12 - 8.00)/8.00] × 100 = 1.5%.'
+        },
+        {
+          id: 'q22_11', ch: '22', topic: '22.3. Phân đôi cổ điển & MV = PY',
+          q: 'Theo phương trình số lượng M × V = P × Y, khi V ổn định và Y do công nghệ & tài nguyên quyết định, sự tăng lên liên tục của cung tiền M sẽ dẫn đến:',
+          options: ['Tăng trưởng sản lượng thực nhanh hơn', 'Lạm phát kéo dài', 'Tốc độ lưu thông tiền V tăng vọt', 'Giảm phát kéo dài'],
+          ans: 1,
+          hint: 'Xem Slide 31 & 55.',
+          exp: 'M tăng kéo theo P×Y tăng; vì Y không đổi theo M trong dài hạn nên P tăng cùng tỷ lệ với M, gây lạm phát kéo dài.'
+        },
+        {
+          id: 'q22_12', ch: '22', topic: '22.4. Thuế lạm phát, Fisher & Chi phí',
+          q: 'Ở Hoa Kỳ hiện nay, "thuế lạm phát" chiếm tỷ trọng khoảng bao nhiêu trong tổng thu ngân sách liên bang?',
+          options: ['Khoảng 25%', 'Khoảng 15%', 'Chưa đến 3%', 'Trên 50%'],
+          ans: 2,
+          hint: 'Xem Slide 35 Chương 22.',
+          exp: 'Ở Hoa Kỳ, thuế lạm phát ngày nay chỉ chiếm chưa đến 3% tổng thu ngân sách liên bang.'
+        },
+        {
+          id: 'q22_13', ch: '22', topic: '22.4. Thuế lạm phát, Fisher & Chi phí',
+          q: 'Công thức đúng thể hiện mối quan hệ trong Hiệu ứng Fisher là:',
+          options: ['Lãi suất thực = Lãi suất danh nghĩa + Tỷ lệ lạm phát', 'Lãi suất danh nghĩa = Lãi suất thực + Tỷ lệ lạm phát', 'Lãi suất danh nghĩa = Lãi suất thực − Tỷ lệ lạm phát', 'Lãi suất danh nghĩa = Tỷ lệ lạm phát / Lãi suất thực'],
+          ans: 1,
+          hint: 'Lãi suất danh nghĩa cộng gộp cả lãi suất thực lẫn bù đắp lạm phát.',
+          exp: 'Lãi suất danh nghĩa = Lãi suất thực + Tỷ lệ lạm phát (Slide 36).'
+        },
+        {
+          id: 'q22_14', ch: '22', topic: '22.4. Thuế lạm phát, Fisher & Chi phí',
+          q: 'Tại sao nhận định "Lạm phát làm giảm sức mua thực tế của người dân vì giá mọi thứ đều tăng" được coi là một SAI LẦM về lạm phát?',
+          options: ['Vì người tiêu dùng không cần mua hàng khi giá tăng', 'Vì khi giá cả tăng, thu nhập danh nghĩa (lương, doanh thu người bán) cũng tăng theo', 'Vì chính phủ luôn trợ giá 100%', 'Vì lạm phát chỉ xảy ra ở nước ngoài'],
+          ans: 1,
+          hint: 'Xem Slide 39 & 40: đồ thị CPI và tiền lương danh nghĩa tăng cùng nhau.',
+          exp: 'Khi giá tăng, người mua trả nhiều hơn nhưng người bán cũng nhận được nhiều hơn; thu nhập danh nghĩa tăng cùng CPI nên bản thân lạm phát không làm giảm sức mua thực.'
+        },
+        {
+          id: 'q22_15', ch: '22', topic: '22.4. Thuế lạm phát, Fisher & Chi phí',
+          q: 'Việc người dân giữ ít tiền mặt hơn và phải đến ngân hàng rút tiền thường xuyên hơn để tránh thuế lạm phát gây ra loại chi phí nào?',
+          options: ['Chi phí thực đơn', 'Chi phí mòn giày', 'Nhầm lẫn và bất tiện', 'Biến động giá tương đối'],
+          ans: 1,
+          hint: 'Đi bộ đến ngân hàng nhiều lần làm "mòn giày".',
+          exp: 'Chi phí mòn giày (shoeleather costs) là các nguồn lực bị lãng phí khi lạm phát khiến mọi người giảm lượng tiền nắm giữ (Slide 41).'
+        },
+        {
+          id: 'q22_16', ch: '22', topic: '22.4. Thuế lạm phát, Fisher & Chi phí',
+          q: 'Trong Bài tập thực hành 4 (Slide 45–48): Gửi $1,000, thuế suất 25%. Ở TH2 (lạm phát 10%, lãi danh nghĩa 20%), lãi suất thực SAU THUẾ là bao nhiêu?',
+          options: ['10%', '7.5%', '5%', '15%'],
+          ans: 2,
+          hint: 'Lãi danh nghĩa sau thuế = 0.75 × 20% = 15%, sau đó trừ đi lạm phát 10%.',
+          exp: 'Lãi danh nghĩa sau thuế = 0.75 × 20% = 15%. Trừ lạm phát 10% còn lãi suất thực sau thuế = 5% (thấp hơn mức 7.5% khi lạm phát 0%).'
+        },
+        {
+          id: 'q22_17', ch: '22', topic: '22.4. Thuế lạm phát, Fisher & Chi phí',
+          q: 'Lạm phát KHÔNG dự kiến trước gây ra chi phí nào dưới đây?',
+          options: ['Tái phân phối lại của cải một cách tùy tiện giữa người đi vay và người cho vay', 'Giảm số lượng tiền mặt in ra', 'Loại bỏ hoàn toàn chi phí thực đơn', 'Làm tăng giá trị thực của tiền'],
+          ans: 0,
+          hint: 'Xem chi phí thứ 6 của lạm phát (Slide 51).',
+          exp: 'Lạm phát không dự kiến trước phân phối lại của cải tùy tiện giữa người vay và người cho vay (không theo công đức hay nhu cầu).'
+        },
+        {
+          id: 'q22_18', ch: '22', topic: '22.4. Thuế lạm phát, Fisher & Chi phí',
+          q: 'So với thuế thu nhập, "thuế lạm phát" thường đặt gánh nặng tương đối LỚN HƠN hay NHỎ HƠN lên người nghèo? (Slide 53–54)',
+          options: ['Nhỏ hơn, vì người giàu có nhiều tiền hơn', 'Lớn hơn, vì người nghèo thường giữ tỷ lệ phần trăm thu nhập dưới dạng tiền mặt cao hơn người giàu', 'Bằng nhau tuyệt đối', 'Không ảnh hưởng đến người nghèo'],
+          ans: 1,
+          hint: 'Người giàu thường giữ tài sản dưới dạng cổ phiếu, bất động sản, trái phiếu hơn là tiền mặt.',
+          exp: 'Người nghèo giữ tỷ trọng thu nhập bằng tiền mặt cao hơn nên gánh nặng thuế lạm phát tính theo % thu nhập nặng nề hơn so với thuế thu nhập lũy tiến.'
+        },
+
+        // --- CHƯƠNG 23 (18 câu) ---
+        {
+          id: 'q23_1', ch: '23', topic: '23.1. Biến động kinh tế & AD-AS',
+          q: 'GDP thực trong dài hạn ở Hoa Kỳ tăng trưởng trung bình khoảng bao nhiêu mỗi năm?',
+          options: ['1%/năm', '3%/năm', '7%/năm', '10%/năm'],
+          ans: 1,
+          hint: 'Xem Slide 3 Chương 23.',
+          exp: 'GDP thực trong dài hạn ở Hoa Kỳ tăng trưởng trung bình khoảng 3%/năm, và dao động quanh xu hướng này trong ngắn hạn.'
+        },
+        {
+          id: 'q23_2', ch: '23', topic: '23.1. Biến động kinh tế & AD-AS',
+          q: 'Điều nào sau đây KHÔNG thuộc "Ba thực tế quan trọng về biến động kinh tế"?',
+          options: ['Biến động kinh tế xảy ra không theo quy luật và khó dự đoán', 'Hầu hết các đại lượng kinh tế vĩ mô biến động cùng nhau', 'Khi sản lượng giảm, thất nghiệp tăng', 'Biến động kinh tế luôn kéo dài đúng 10 năm'],
+          ans: 3,
+          hint: 'Xem Slide 4–6 Chương 23.',
+          exp: 'Biến động kinh tế không theo quy luật cố định và khó dự đoán.'
+        },
+        {
+          id: 'q23_3', ch: '23', topic: '23.2. Đường Tổng cầu (AD)',
+          q: 'Ba hiệu ứng giải thích tại sao đường tổng cầu (AD) dốc xuống là:',
+          options: ['Hiệu ứng tài sản, Hiệu ứng lãi suất, Hiệu ứng tỷ giá hối đoái', 'Hiệu ứng Fisher, Hiệu ứng số nhân, Hiệu ứng đòn bẩy', 'Tiền lương cứng nhắc, Giá cả cứng nhắc, Nhận thức sai lầm', 'Hiệu ứng thay thế, Hiệu ứng thu nhập, Hiệu ứng quy mô'],
+          ans: 0,
+          hint: 'Liên quan đến C, I và NX khi mức giá P thay đổi.',
+          exp: 'Đường AD dốc xuống do (1) Hiệu ứng tài sản (P và C), (2) Hiệu ứng lãi suất (P và I), (3) Hiệu ứng tỷ giá hối đoái (P và NX).'
+        },
+        {
+          id: 'q23_4', ch: '23', topic: '23.2. Đường Tổng cầu (AD)',
+          q: 'Khi mức giá P giảm, người dân cần ít tiền hơn để mua sắm nên mua thêm trái phiếu và tài sản khác, làm lãi suất giảm và kích thích đầu tư I. Đây là:',
+          options: ['Hiệu ứng tài sản', 'Hiệu ứng lãi suất', 'Hiệu ứng tỷ giá hối đoái', 'Sự dịch chuyển của đường LRAS'],
+          ans: 1,
+          hint: 'Cơ chế truyền dẫn qua lãi suất đến chi tiêu đầu tư I.',
+          exp: 'Đây chính là Hiệu ứng lãi suất (P và I) được mô tả ở Slide 12.'
+        },
+        {
+          id: 'q23_5', ch: '23', topic: '23.2. Đường Tổng cầu (AD)',
+          q: 'Sự kiện nào sau đây gây ra sự DI CHUYỂN DỌC theo đường AD (chứ không làm dịch chuyển đường AD)?',
+          options: ['Thị trường cổ phiếu bùng nổ làm hộ gia đình giàu hơn', 'Chính sách tín dụng thuế đầu tư hết hiệu lực', 'Sự giảm xuống của mức giá chung P làm tăng giá trị thực tài sản', 'Tỷ giá hối đoái đồng USD giảm'],
+          ans: 2,
+          hint: 'Xem Bài tập thực hành 1C (Slide 18–19).',
+          exp: 'Khi mức giá chung P thay đổi, ta di chuyển dọc theo đường AD (hiệu ứng tài sản). Các yếu tố C, I, G, NX thay đổi tại P cho trước mới làm dịch chuyển AD.'
+        },
+        {
+          id: 'q23_6', ch: '23', topic: '23.2. Đường Tổng cầu (AD)',
+          q: 'Trong Bài tập thực hành 1D (Slide 18–19): Chính quyền thay thế thuế bán hàng bằng thuế mới đánh vào tiền lãi, cổ tức và lãi vốn. Điều này tác động thế nào đến đường AD?',
+          options: ['C giảm, đường AD dịch sang trái', 'C tăng, đường AD dịch sang phải', 'I tăng, đường LRAS dịch sang phải', 'Không ảnh hưởng đến AD'],
+          ans: 1,
+          hint: 'Đánh thuế vào tiền lãi/cổ tức làm giảm động lực tiết kiệm, người dân tiêu dùng nhiều hơn.',
+          exp: 'Khuyến khích tiêu dùng thay vì tiết kiệm làm C tăng, đường AD dịch chuyển sang phải.'
+        },
+        {
+          id: 'q23_7', ch: '23', topic: '23.3. Đường LRAS & SRAS',
+          q: 'Đường tổng cung dài hạn (LRAS) thẳng đứng tại mức sản lượng tự nhiên Y_N vì trong dài hạn sản lượng chỉ phụ thuộc vào:',
+          options: ['Mức giá chung P và cung tiền M', 'Lao động, vốn, tài nguyên thiên nhiên và công nghệ', 'Lãi suất danh nghĩa và tỷ giá', 'Mức giá kỳ vọng P_E'],
+          ans: 1,
+          hint: 'Liên hệ với sự phân đôi cổ điển (Slide 22).',
+          exp: 'Y_N được xác định bởi lao động (L), vốn (K, H), tài nguyên thiên nhiên và trình độ công nghệ, không phụ thuộc mức giá P.'
+        },
+        {
+          id: 'q23_8', ch: '23', topic: '23.3. Đường LRAS & SRAS',
+          q: 'Trong Ví dụ 2 (Slide 23), việc gia tăng nhập cư vào nền kinh tế sẽ làm:',
+          options: ['Đường AD dịch sang trái', 'Đường LRAS dịch chuyển sang phải', 'Đường LRAS dịch chuyển sang trái', 'Chỉ làm tăng mức giá P'],
+          ans: 1,
+          hint: 'Nhập cư làm tăng lực lượng lao động L.',
+          exp: 'Nhập cư làm tăng lượng lao động L, khiến sản lượng tự nhiên Y_N tăng và đường LRAS dịch chuyển sang phải.'
+        },
+        {
+          id: 'q23_9', ch: '23', topic: '23.3. Đường LRAS & SRAS',
+          q: 'Theo thời gian, tiến bộ công nghệ kết hợp với tăng trưởng cung tiền liên tục sẽ dẫn đến kết quả dài hạn nào trên đồ thị AD–AS? (Slide 26)',
+          options: ['Cả LRAS và AD dịch sang phải → sản lượng tăng và lạm phát liên tục', 'LRAS dịch trái, AD đứng yên → suy thoái', 'Sản lượng không đổi, giá giảm liên tục', 'Cả hai đường dịch sang trái'],
+          ans: 0,
+          hint: 'Xem đồ thị năm 2000–2010–2020 ở Slide 26.',
+          exp: 'Tiến bộ công nghệ đẩy LRAS sang phải, tăng trưởng cung tiền đẩy AD sang phải → sản lượng liên tục tăng và lạm phát liên tục xảy ra.'
+        },
+        {
+          id: 'q23_10', ch: '23', topic: '23.3. Đường LRAS & SRAS',
+          q: 'Độ dốc dương (dốc lên) của đường tổng cung ngắn hạn SRAS KHÔNG được giải thích bởi lý thuyết nào sau đây?',
+          options: ['Lý thuyết tiền lương cứng nhắc', 'Lý thuyết giá cả cứng nhắc', 'Lý thuyết nhận thức sai lầm', 'Lý thuyết số lượng tiền tệ'],
+          ans: 3,
+          hint: 'Ba lý thuyết giải thích SRAS ở Slide 29–33.',
+          exp: 'Độ dốc dương của SRAS được giải thích bởi 3 lý thuyết: tiền lương cứng nhắc, giá cả cứng nhắc, và nhận thức sai lầm.'
+        },
+        {
+          id: 'q23_11', ch: '23', topic: '23.3. Đường LRAS & SRAS',
+          q: 'Theo phương trình chung của đường SRAS: Y = Y_N + a(P − P_E), điều gì xảy ra nếu mức giá kỳ vọng P_E TĂNG lên?',
+          options: ['Đường SRAS dịch chuyển sang phải', 'Đường SRAS dịch chuyển sang trái', 'Đường LRAS dịch chuyển sang phải', 'Đường AD dịch chuyển sang phải'],
+          ans: 1,
+          hint: 'P_E tăng khiến công nhân và DN đặt lương cao hơn, chi phí sản xuất tăng.',
+          exp: 'Khi P_E tăng, tiền lương ấn định cao hơn khiến sản xuất kém lợi nhuận tại mỗi mức P → đường SRAS dịch sang trái (Slide 38).'
+        },
+        {
+          id: 'q23_12', ch: '23', topic: '23.3. Đường LRAS & SRAS',
+          q: 'Tại trạng thái cân bằng dài hạn của mô hình AD–AS, điều kiện nào sau đây thỏa mãn?',
+          options: ['P_E = P, Y = Y_N, thất nghiệp ở mức tự nhiên', 'P > P_E, Y > Y_N, thất nghiệp bằng 0%', 'P < P_E, Y < Y_N', 'Đường SRAS nằm ngang'],
+          ans: 0,
+          hint: 'Xem Slide 39 Chương 23.',
+          exp: 'Tại cân bằng dài hạn: mức giá thực tế bằng kỳ vọng (P_E = P), sản lượng ở mức tự nhiên (Y = Y_N), thất nghiệp ở mức tự nhiên.'
+        },
+        {
+          id: 'q23_13', ch: '23', topic: '23.4. Phân tích biến động & Case Study',
+          q: 'Trong Ví dụ 3 (Slide 41), sự sụp đổ của thị trường chứng khoán làm giảm C. Trong NGẮN HẠN và DÀI HẠN, nền kinh tế diễn biến như thế nào?',
+          options: ['Ngắn hạn P, Y tăng; Dài hạn P cao hơn', 'Ngắn hạn P, Y giảm, thất nghiệp tăng; Dài hạn SRAS dịch phải đưa Y về Y_N ở mức giá P thấp hơn', 'Ngắn hạn Y không đổi, P tăng; Dài hạn Y giảm', 'AD và LRAS cùng dịch trái'],
+          ans: 1,
+          hint: 'Theo dõi 4 bước từ điểm A → B → C trên Slide 41.',
+          exp: 'AD dịch trái → ngắn hạn tại B (P, Y thấp hơn, thất nghiệp cao hơn) → dài hạn P_E giảm đẩy SRAS dịch phải → cân bằng C tại Y_N với P thấp hơn.'
+        },
+        {
+          id: 'q23_14', ch: '23', topic: '23.4. Phân tích biến động & Case Study',
+          q: 'Trong Bài tập thực hành 2 (Slide 45–46), sự bùng nổ kinh tế ở Canada ảnh hưởng đến Hoa Kỳ trong DÀI HẠN như thế nào (khi chính phủ không can thiệp)?',
+          options: ['GDP thực Y cao hơn Y_N vĩnh viễn', 'GDP thực Y và thất nghiệp trở lại mức ban đầu, nhưng mức giá P cao hơn', 'Mức giá P giảm xuống thấp hơn ban đầu', 'Đường LRAS dịch sang trái'],
+          ans: 1,
+          hint: 'Bùng nổ ở Canada làm NX Mỹ tăng (AD dịch phải), sau đó P_E tăng đẩy SRAS dịch trái.',
+          exp: 'Ngắn hạn P, Y tăng; dài hạn P_E tăng khiến SRAS dịch trái đến điểm C trên LRAS: Y và thất nghiệp trở về mức ban đầu, P cao hơn.'
+        },
+        {
+          id: 'q23_15', ch: '23', topic: '23.4. Phân tích biến động & Case Study',
+          q: 'Trong Ví dụ 4 (Slide 52–53), giá dầu tăng đột ngột làm SRAS dịch trái gây ra "đình lạm". Nếu các nhà hoạch định chính sách kích thích AD để đưa Y nhanh chóng về Y_N, hậu quả là:',
+          options: ['Mức giá P giảm về mức cũ', 'Y quay về Y_N, nhưng mức giá P tăng mãi (cao hơn nữa)', 'Đường LRAS dịch chuyển sang phải', 'Thất nghiệp tăng lên vô hạn'],
+          ans: 1,
+          hint: 'Xem điểm C trên đồ thị Slide 53.',
+          exp: 'Dùng chính sách tài khóa/tiền tệ đẩy AD sang phải giúp Y trở lại Y_N nhanh hơn, nhưng đẩy mức giá P lên cao hơn nữa (từ P2 lên P3).'
+        },
+        {
+          id: 'q23_16', ch: '23', topic: '23.4. Phân tích biến động & Case Study',
+          q: 'Trong cuộc Đại suy thoái 1929–1933 ở Hoa Kỳ (Slide 42), các chỉ số kinh tế thay đổi như thế nào?',
+          options: ['GDP thực giảm 26%, mức giá giảm 22%, thất nghiệp tăng từ 3% lên 25%', 'GDP thực tăng 90%, thất nghiệp giảm từ 17% xuống 1%', 'GDP thực giảm 4.2%, thất nghiệp lên 10%', 'CPI tăng 26%, giá dầu tăng 138%'],
+          ans: 0,
+          hint: 'Phân biệt số liệu Đại suy thoái (1929–1933) với Thế chiến II và Đại khủng hoảng 2008.',
+          exp: 'Từ 1929–1933: cung tiền giảm 28%, cổ phiếu giảm 90%, Y giảm 26%, P giảm 22%, thất nghiệp tăng từ 3% lên 25%.'
+        },
+        {
+          id: 'q23_17', ch: '23', topic: '23.4. Phân tích biến động & Case Study',
+          q: 'Trong cuộc Đại khủng hoảng 2008–2009 (Slide 47–51), những phản ứng chính sách nào đã được thực hiện tại Hoa Kỳ?',
+          options: ['Fed tăng lãi suất lên 10% và cắt chi tiêu chính phủ', 'Fed giảm lãi suất quỹ liên bang gần 0, nới lỏng định lượng (QE), Kho bạc bơm $700 tỷ, kích thích tài khóa $787 tỷ', 'Tăng dự trữ bắt buộc lên 100%', 'Cấm hoàn toàn chứng khoán hóa'],
+          ans: 1,
+          hint: 'Xem Slide 51 Chương 23.',
+          exp: 'Fed hạ mục tiêu lãi suất về gần 0 và thực hiện QE; Kho bạc bơm $700 tỷ vào ngân hàng; Chính phủ kích thích $787 tỷ và giảm thuế.'
+        },
+        {
+          id: 'q23_18', ch: '23', topic: '23.4. Phân tích biến động & Case Study',
+          q: 'Gói Đạo luật CARES ban hành ngày 27/3/2020 để ứng phó với suy thoái Covid-19 có quy mô khoảng bao nhiêu?',
+          options: ['700 tỷ USD', '787 tỷ USD', 'Khoảng 2 nghìn tỷ USD (~10% GDP)', '900 tỷ USD'],
+          ans: 2,
+          hint: 'Đây là phản ứng tài khóa lớn nhất ứng phó với suy thoái trong lịch sử Mỹ (Slide 58).',
+          exp: 'Đạo luật CARES ngày 27/3/2020 tăng chi tiêu và giảm thuế khoảng 2 nghìn tỷ USD (10% GDP).'
+        }
+      ];
+
+      /* =========================================================
+         3. SAFE LOCALSTORAGE STATE MANAGEMENT
+         ========================================================= */
+      const STORAGE_KEY = 'macro_econ_mankiw_c21_23_v1';
+
+      function getDefaultState() {
+        return {
+          mode: 'study', // 'study' | 'quiz'
+          activeChapterId: '21',
+          activeStepId: '21.1',
+          mastery: {}, // { '21.1': 'unclear' | 'partial' | 'mastered' }
+          hintsUnlocked: {}, // { '21.1': 0..3 }
+          quickChecks: {}, // { '21.1_0': selectedIdx }
+          quizAnswers: {}, // { 'q21_1': selectedIdx }
+          quizHints: {}, // { 'q21_1': true }
+          quizFilter: { chapter: 'all', topic: 'all', status: 'all' },
+          activeQuizIndex: 0,
+          notes: {}, // { '21.1': '...' }
+          activeNoteKey: '21.1',
+          timer: { mode: 'focus', secondsLeft: 1500, running: false, sessions: 0 }
+        };
+      }
+
+      function loadState() {
+        const def = getDefaultState();
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return def;
+          return {
+            ...def,
+            ...parsed,
+            quizFilter: { ...def.quizFilter, ...(parsed.quizFilter || {}) },
+            timer: { ...def.timer, ...(parsed.timer || {}), running: false }
+          };
+        } catch (e) {
+          return def;
+        }
+      }
+
+      let state = loadState();
+      let timerIntervalId = null;
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota or sandbox restriction
+        }
+      }
+
+      /* =========================================================
+         4. HELPER UTILITIES & SVG DIAGRAMS
+         ========================================================= */
+      function getAllSteps() {
+        const list = [];
+        CHAPTERS.forEach((ch) => {
+          ch.steps.forEach((st) => list.push({ ch, st }));
+        });
+        return list;
+      }
+
+      function findStep(stepId) {
+        for (const ch of CHAPTERS) {
+          for (const st of ch.steps) {
+            if (st.id === stepId) return { ch, st };
+          }
+        }
+        return { ch: CHAPTERS[0], st: CHAPTERS[0].steps[0] };
+      }
+
+      function renderDiagramSVG(type) {
+        if (type === 't-account') {
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Minh họa Tài khoản hình chữ T (Slide 17 &amp; 21)</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <div class="text-xs font-semibold text-center text-indigo-700 mb-1">NH Quốc dân Thứ nhất (R = 10%)</div>
+                  <table class="w-full text-xs t-account bg-white rounded-lg overflow-hidden">
+                    <thead class="bg-slate-100"><tr><th>Tài sản</th><th>Nợ phải trả</th></tr></thead>
+                    <tbody>
+                      <tr><td>Dự trữ: <strong>$10</strong></td><td>Tiền gửi: <strong>$100</strong></td></tr>
+                      <tr><td>Cho vay: <strong>$90</strong></td><td class="text-slate-400">—</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-center text-indigo-700 mb-1">Ví dụ 1C: $5,000 tiền gửi (R = 20%)</div>
+                  <table class="w-full text-xs t-account bg-white rounded-lg overflow-hidden">
+                    <thead class="bg-slate-100"><tr><th>Tài sản</th><th>Nợ phải trả</th></tr></thead>
+                    <tbody>
+                      <tr><td>Dự trữ: <strong>$1,000</strong></td><td>Tiền gửi: <strong>$5,000</strong></td></tr>
+                      <tr><td>Cho vay: <strong>$4,000</strong></td><td class="text-emerald-700 font-semibold">Cung tiền = $9,000</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>`;
+        }
+        if (type === 'money-market') {
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Mô hình Cung – Cầu tiền (Slide 14–15)</div>
+              <svg viewBox="0 0 420 210" class="w-full max-w-md mx-auto block" role="img" aria-label="Đồ thị cung cầu tiền">
+                <line x1="65" y1="20" x2="65" y2="175" stroke="#334155" stroke-width="2"/>
+                <line x1="65" y1="175" x2="345" y2="175" stroke="#334155" stroke-width="2"/>
+                <line x1="345" y1="20" x2="345" y2="175" stroke="#334155" stroke-width="2"/>
+                <text x="10" y="25" font-size="10" fill="#334155" font-weight="bold">1/P</text>
+                <text x="352" y="25" font-size="10" fill="#334155" font-weight="bold">P</text>
+                <text x="175" y="198" font-size="10" fill="#334155" font-weight="bold">Lượng tiền</text>
+                <!-- MS1 & MS2 -->
+                <line x1="145" y1="28" x2="145" y2="175" stroke="#4f46e5" stroke-width="2.5"/>
+                <text x="132" y="22" font-size="10" fill="#4f46e5" font-weight="bold">MS₁</text>
+                <line x1="235" y1="28" x2="235" y2="175" stroke="#059669" stroke-width="2.5" stroke-dasharray="5,3"/>
+                <text x="222" y="22" font-size="10" fill="#059669" font-weight="bold">MS₂</text>
+                <!-- MD1 -->
+                <path d="M 95 45 Q 170 115 305 155" fill="none" stroke="#e11d48" stroke-width="2.5"/>
+                <text x="285" y="148" font-size="10" fill="#e11d48" font-weight="bold">MD₁</text>
+                <!-- Equilibrium A & B -->
+                <line x1="65" y1="95" x2="345" y2="95" stroke="#94a3b8" stroke-dasharray="3,3"/>
+                <circle cx="145" cy="95" r="4" fill="#0f172a"/>
+                <text x="150" y="88" font-size="10" fill="#0f172a" font-weight="bold">A</text>
+                <text x="38" y="98" font-size="10" fill="#334155">1/2</text>
+                <text x="352" y="98" font-size="10" fill="#334155">2</text>
+                <line x1="65" y1="133" x2="345" y2="133" stroke="#94a3b8" stroke-dasharray="3,3"/>
+                <circle cx="235" cy="133" r="4" fill="#0f172a"/>
+                <text x="241" y="127" font-size="10" fill="#0f172a" font-weight="bold">B</text>
+                <text x="38" y="136" font-size="10" fill="#334155">1/4</text>
+                <text x="352" y="136" font-size="10" fill="#334155">4</text>
+                <text x="130" y="189" font-size="9" fill="#4f46e5">$1,000</text>
+                <text x="220" y="189" font-size="9" fill="#059669">$2,000</text>
+              </svg>
+            </div>`;
+        }
+        if (type === 'ad-as') {
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">Trạng thái Cân bằng Dài hạn Mô hình AD–AS (Slide 39)</div>
+              <svg viewBox="0 0 360 200" class="w-full max-w-sm mx-auto block" role="img" aria-label="Đồ thị AD AS LRAS">
+                <line x1="55" y1="15" x2="55" y2="170" stroke="#334155" stroke-width="2"/>
+                <line x1="55" y1="170" x2="320" y2="170" stroke="#334155" stroke-width="2"/>
+                <text x="42" y="22" font-size="11" fill="#334155" font-weight="bold">P</text>
+                <text x="315" y="185" font-size="11" fill="#334155" font-weight="bold">Y</text>
+                <!-- LRAS -->
+                <line x1="185" y1="22" x2="185" y2="170" stroke="#0f172a" stroke-width="2.5"/>
+                <text x="172" y="17" font-size="10" fill="#0f172a" font-weight="bold">LRAS</text>
+                <text x="179" y="185" font-size="10" fill="#0f172a" font-weight="bold">Y_N</text>
+                <!-- SRAS -->
+                <line x1="90" y1="150" x2="280" y2="40" stroke="#059669" stroke-width="2.5"/>
+                <text x="275" y="36" font-size="10" fill="#059669" font-weight="bold">SRAS</text>
+                <!-- AD -->
+                <line x1="90" y1="40" x2="280" y2="150" stroke="#4f46e5" stroke-width="2.5"/>
+                <text x="278" y="160" font-size="10" fill="#4f46e5" font-weight="bold">AD</text>
+                <!-- Equilibrium -->
+                <line x1="55" y1="95" x2="185" y2="95" stroke="#94a3b8" stroke-dasharray="3,3"/>
+                <circle cx="185" cy="95" r="4.5" fill="#e11d48"/>
+                <text x="34" y="98" font-size="10" fill="#334155" font-weight="bold">P_E</text>
+              </svg>
+            </div>`;
+        }
+        return '';
+      }
+
+      /* =========================================================
+         5. RENDER: STUDY MODE
+         ========================================================= */
+      function renderGlobalProgress() {
+        const allSteps = getAllSteps();
+        const masteredCount = allSteps.filter(({ st }) => state.mastery[st.id] === 'mastered').length;
+        const el = document.getElementById('global-progress-text');
+        if (el) el.textContent = masteredCount + '/' + allSteps.length + ' bước vững';
+      }
+
+      function renderStudyView() {
+        const { ch: activeCh, st: activeSt } = findStep(state.activeStepId);
+        state.activeChapterId = activeCh.id;
+
+        // Chapter tabs
+        const chTabsEl = document.getElementById('chapter-tabs');
+        chTabsEl.innerHTML = CHAPTERS.map((ch) => {
+          const isActive = ch.id === activeCh.id;
+          const done = ch.steps.filter((s) => state.mastery[s.id] === 'mastered').length;
+          return `
+            <button type="button" data-ch-id="${ch.id}" class="ch-tab-btn text-left p-3 rounded-xl border transition-all ${
+              isActive
+                ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600'
+                : 'border-slate-200 bg-white hover:bg-slate-50'
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold ${isActive ? 'text-indigo-700' : 'text-slate-800'}">${ch.shortTitle}</span>
+                <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${done === ch.steps.length ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${done}/${ch.steps.length}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">${ch.desc}</p>
+            </button>
+          `;
+        }).join('');
+
+        // Mastery badge for active chapter
+        const chMastered = activeCh.steps.filter((s) => state.mastery[s.id] === 'mastered').length;
+        document.getElementById('chapter-mastery-badge').textContent =
+          'Đã nắm vững ' + chMastered + '/' + activeCh.steps.length + ' bước';
+
+        // Step pills
+        const stepPillsEl = document.getElementById('step-pills');
+        stepPillsEl.innerHTML = activeCh.steps.map((st, idx) => {
+          const isCurrent = st.id === activeSt.id;
+          const m = state.mastery[st.id];
+          let dotClass = 'bg-slate-300';
+          if (m === 'mastered') dotClass = 'bg-emerald-500';
+          else if (m === 'partial') dotClass = 'bg-amber-500';
+          else if (m === 'unclear') dotClass = 'bg-rose-500';
+
+          return `
+            <button type="button" data-step-id="${st.id}" class="step-pill-btn flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition-all ${
+              isCurrent
+                ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+            }">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isCurrent ? 'bg-white' : dotClass}"></span>
+              <span class="text-xs font-semibold truncate">Bước ${idx + 1}: ${st.id}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Render active lesson content
+        const unlocked = state.hintsUnlocked[activeSt.id] || 0;
+        const mStatus = state.mastery[activeSt.id] || '';
+        const allSteps = getAllSteps();
+        const curIdx = allSteps.findIndex((x) => x.st.id === activeSt.id);
+        const prevStep = curIdx > 0 ? allSteps[curIdx - 1].st : null;
+        const nextStep = curIdx < allSteps.length - 1 ? allSteps[curIdx + 1].st : null;
+
+        const hintLabels = ['Xem Gợi ý 1', 'Xem Gợi ý 2', 'Xem Lời giải / Kết luận'];
+        let hintsHtml = '';
+        for (let i = 0; i < unlocked; i++) {
+          const isFinal = i === 2;
+          hintsHtml += `
+            <div class="p-3.5 rounded-xl border text-xs sm:text-sm leading-relaxed fade-in ${
+              isFinal
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                : 'bg-amber-50 border-amber-200 text-amber-950'
+            }">
+              ${activeSt.exercise.hints[i]}
+            </div>`;
+        }
+
+        const quickChecksHtml = activeSt.quickChecks.map((qc, qIdx) => {
+          const qcKey = activeSt.id + '_' + qIdx;
+          const userPick = state.quickChecks[qcKey];
+          const hasPicked = typeof userPick === 'number';
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+              <div class="text-xs sm:text-sm font-semibold text-slate-900">Câu ${qIdx + 1}: ${qc.q}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${qc.options.map((opt, oIdx) => {
+                  let cls = 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400';
+                  if (hasPicked) {
+                    if (oIdx === qc.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold';
+                    else if (oIdx === userPick) cls = 'border-rose-500 bg-rose-50 text-rose-800';
+                    else cls = 'border-slate-200 bg-white text-slate-400';
+                  }
+                  return `
+                    <button type="button" data-qc-key="${qcKey}" data-opt-idx="${oIdx}" class="qc-opt-btn text-left px-3 py-2 rounded-lg border text-xs transition-all ${cls}">
+                      <span class="font-bold mr-1">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+                    </button>`;
+                }).join('')}
+              </div>
+              ${hasPicked ? `
+                <div class="text-xs px-3 py-2 rounded-lg ${userPick === qc.correct ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}">
+                  <strong>${userPick === qc.correct ? 'Chính xác!' : 'Chưa đúng.'}</strong> ${qc.explain}
+                </div>` : ''}
+            </div>`;
+        }).join('');
+
+        const lessonEl = document.getElementById('lesson-container');
+        lessonEl.innerHTML = `
+          <!-- Lesson Header -->
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 mb-1.5">${activeCh.title} • ${activeSt.slides}</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${activeSt.title}</h2>
+            </div>
+            <!-- Self Assessment -->
+            <div class="flex flex-col sm:items-end gap-1">
+              <span class="text-[11px] font-medium text-slate-500">Tự đánh giá mức độ hiểu:</span>
+              <div class="inline-flex rounded-xl border border-slate-200 p-1 bg-slate-50 gap-1">
+                <button type="button" data-mastery="unclear" class="mastery-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${mStatus === 'unclear' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">Chưa rõ</button>
+                <button type="button" data-mastery="partial" class="mastery-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${mStatus === 'partial' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">Tạm hiểu</button>
+                <button type="button" data-mastery="mastered" class="mastery-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${mStatus === 'mastered' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">Đã nắm vững</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Core Theory Summary -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs">1</span>
+              Tóm tắt lý thuyết cốt lõi
+            </h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed list-disc pl-5">
+              ${activeSt.summary.map((item) => `<li>${item}</li>`).join('')}
+            </ul>
+            ${activeSt.formula ? `
+              <div class="formula-box p-3.5 rounded-xl text-xs sm:text-sm font-semibold text-indigo-950">
+                📐 Công thức trọng tâm: <span class="font-mono">${activeSt.formula}</span>
+              </div>` : ''}
+            ${activeSt.diagram ? renderDiagramSVG(activeSt.diagram) : ''}
+          </div>
+
+          <!-- Student Real-life Example -->
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wide text-sky-800">💡 Ví dụ thực tế gần gũi</div>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${activeSt.studentExample}</p>
+          </div>
+
+          <!-- Progressive Hint Exercise -->
+          <div class="border border-slate-200 rounded-xl p-4 space-y-3 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs">2</span>
+                Vận dụng &amp; Gợi ý mở dần từng nấc
+              </h3>
+              ${unlocked > 0 ? `<button id="btn-reset-hints" type="button" class="text-xs text-slate-400 hover:text-slate-600">Ẩn gợi ý</button>` : ''}
+            </div>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${activeSt.exercise.prompt}</p>
+            <div class="space-y-2">${hintsHtml}</div>
+            ${unlocked < 3 ? `
+              <button id="btn-next-hint" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 transition-colors shadow-sm">
+                <span>🔍 ${hintLabels[unlocked]}</span>
+              </button>` : ''}
+          </div>
+
+          <!-- Quick Inline Check -->
+          <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">3</span>
+              Kiểm tra nhanh tại chỗ
+            </h3>
+            <div class="space-y-3">${quickChecksHtml}</div>
+          </div>
+
+          <!-- Step Navigation -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button type="button" id="btn-prev-step" ${!prevStep ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+              ← ${prevStep ? 'Bước trước (' + prevStep.id + ')' : 'Đầu chương'}
+            </button>
+            <button type="button" id="btn-next-step" ${!nextStep ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed">
+              ${nextStep ? 'Tiếp theo (' + nextStep.id + ') →' : 'Đã hết Chương 23 ✓'}
+            </button>
+          </div>
+        `;
+
+        // Sync note selector to current step when in study mode
+        if (state.mode === 'study') {
+          state.activeNoteKey = activeSt.id;
+          syncNoteUI();
+        }
+      }
+
+      /* =========================================================
+         6. RENDER: QUIZ MODE
+         ========================================================= */
+      function getFilteredQuestions() {
+        return QUIZ_QUESTIONS.filter((q) => {
+          if (state.quizFilter.chapter !== 'all' && q.ch !== state.quizFilter.chapter) return false;
+          if (state.quizFilter.topic !== 'all' && q.topic !== state.quizFilter.topic) return false;
+          const picked = state.quizAnswers[q.id];
+          const hasAns = typeof picked === 'number';
+          if (state.quizFilter.status === 'unanswered' && hasAns) return false;
+          if (state.quizFilter.status === 'wrong' && (!hasAns || picked === q.ans)) return false;
+          if (state.quizFilter.status === 'correct' && (!hasAns || picked !== q.ans)) return false;
+          return true;
+        });
+      }
+
+      function populateTopicFilter() {
+        const selectEl = document.getElementById('filter-topic');
+        const ch = state.quizFilter.chapter;
+        const topicsSet = new Set();
+        QUIZ_QUESTIONS.forEach((q) => {
+          if (ch === 'all' || q.ch === ch) topicsSet.add(q.topic);
+        });
+        const current = state.quizFilter.topic;
+        selectEl.innerHTML = '<option value="all">Tất cả chuyên đề</option>' +
+          Array.from(topicsSet).map((t) => `<option value="${t}" ${t === current ? 'selected' : ''}>${t}</option>`).join('');
+        if (current !== 'all' && !topicsSet.has(current)) {
+          state.quizFilter.topic = 'all';
+          selectEl.value = 'all';
+        }
+      }
+
+      function renderQuizView() {
+        populateTopicFilter();
+        document.getElementById('filter-chapter').value = state.quizFilter.chapter;
+        document.getElementById('filter-status').value = state.quizFilter.status;
+
+        // Global Quiz Stats
+        const total = QUIZ_QUESTIONS.length;
+        let answered = 0;
+        let correct = 0;
+        let wrong = 0;
+        QUIZ_QUESTIONS.forEach((q) => {
+          const p = state.quizAnswers[q.id];
+          if (typeof p === 'number') {
+            answered++;
+            if (p === q.ans) correct++;
+            else wrong++;
+          }
+        });
+        const accuracy = answered === 0 ? 0 : Math.round((correct / answered) * 100);
+        document.getElementById('stat-answered').textContent = answered + ' / ' + total;
+        document.getElementById('stat-correct').textContent = String(correct);
+        document.getElementById('stat-wrong').textContent = String(wrong);
+        document.getElementById('stat-accuracy').textContent = accuracy + '%';
+        document.getElementById('wrong-count-badge').textContent = String(wrong);
+
+        const filtered = getFilteredQuestions();
+        document.getElementById('filtered-count').textContent = String(filtered.length);
+
+        const gridEl = document.getElementById('quiz-number-grid');
+        const cardEl = document.getElementById('quiz-question-card');
+
+        if (filtered.length === 0) {
+          gridEl.innerHTML = '';
+          cardEl.innerHTML = `
+            <div class="text-center py-8 space-y-2">
+              <p class="text-sm font-semibold text-slate-700">Không có câu hỏi nào khớp với bộ lọc hiện tại.</p>
+              <button id="btn-clear-quiz-filter" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100">Xóa bộ lọc</button>
+            </div>`;
+          return;
+        }
+
+        if (state.activeQuizIndex >= filtered.length) state.activeQuizIndex = 0;
+        if (state.activeQuizIndex < 0) state.activeQuizIndex = 0;
+
+        gridEl.innerHTML = filtered.map((q, idx) => {
+          const p = state.quizAnswers[q.id];
+          const isCur = idx === state.activeQuizIndex;
+          let cls = 'bg-slate-100 text-slate-600 border-slate-200';
+          if (typeof p === 'number') {
+            cls = p === q.ans
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+              : 'bg-rose-100 text-rose-800 border-rose-300';
+          }
+          if (isCur) cls += ' ring-2 ring-indigo-600 ring-offset-1 font-bold';
+          return `<button type="button" data-q-idx="${idx}" class="quiz-num-btn w-8 h-8 rounded-lg border text-xs transition-all ${cls}">${idx + 1}</button>`;
+        }).join('');
+
+        const q = filtered[state.activeQuizIndex];
+        const picked = state.quizAnswers[q.id];
+        const hasPicked = typeof picked === 'number';
+        const showHint = Boolean(state.quizHints[q.id]);
+
+        cardEl.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Câu ${state.activeQuizIndex + 1}/${filtered.length} • ${q.topic}</span>
+              <button id="btn-quiz-hint" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">
+                ${showHint ? 'Ẩn gợi ý' : '💡 Gợi ý khi bí'}
+              </button>
+            </div>
+
+            ${showHint ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">${q.hint}</div>` : ''}
+
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">${q.q}</h3>
+
+            <div class="space-y-2.5">
+              ${q.options.map((opt, oIdx) => {
+                let btnCls = 'border-slate-200 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/40';
+                if (hasPicked) {
+                  if (oIdx === q.ans) btnCls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                  else if (oIdx === picked) btnCls = 'border-rose-500 bg-rose-50 text-rose-900';
+                  else btnCls = 'border-slate-200 bg-slate-50 text-slate-400';
+                }
+                return `
+                  <button type="button" data-qid="${q.id}" data-oidx="${oIdx}" class="quiz-opt-btn w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition-all flex items-start gap-2.5 ${btnCls}">
+                    <span class="font-bold shrink-0">${String.fromCharCode(65 + oIdx)}.</span>
+                    <span>${opt}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+
+            ${hasPicked ? `
+              <div class="p-4 rounded-xl border text-xs sm:text-sm leading-relaxed ${
+                picked === q.ans ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'
+              }">
+                <div class="font-bold mb-1">${picked === q.ans ? '✓ Chính xác!' : '✕ Chưa chính xác (Đáp án đúng: ' + String.fromCharCode(65 + q.ans) + ')'}</div>
+                <p>${q.exp}</p>
+              </div>` : ''}
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <button id="btn-quiz-prev" type="button" ${state.activeQuizIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">← Câu trước</button>
+              <button id="btn-quiz-next" type="button" ${state.activeQuizIndex >= filtered.length - 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 disabled:opacity-40">Câu tiếp →</button>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =========================================================
+         7. POMODORO TIMER & QUICK NOTES
+         ========================================================= */
+      function formatSeconds(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = String(Math.floor(s / 60)).padStart(2, '0');
+        const r = String(s % 60).padStart(2, '0');
+        return m + ':' + r;
+      }
+
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.6);
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      function renderTimerUI() {
+        const formatted = formatSeconds(state.timer.secondsLeft);
+        document.getElementById('timer-display').textContent = formatted;
+        document.getElementById('mobile-timer-badge').textContent = formatted;
+        document.getElementById('pomodoro-sessions').textContent = state.timer.sessions + ' phiên';
+        document.getElementById('btn-timer-start').textContent = state.timer.running ? 'Tạm dừng' : 'Bắt đầu';
+
+        const labels = { focus: 'Đang tập trung học', short: 'Nghỉ ngắn thư giãn', long: 'Nghỉ dài phục hồi' };
+        document.getElementById('timer-status-label').textContent = state.timer.running
+          ? labels[state.timer.mode]
+          : 'Sẵn sàng (' + labels[state.timer.mode].toLowerCase() + ')';
+
+        document.querySelectorAll('.timer-mode-btn').forEach((btn) => {
+          const m = btn.getAttribute('data-timer-mode');
+          if (m === state.timer.mode) {
+            btn.className = 'timer-mode-btn py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm';
+          } else {
+            btn.className = 'timer-mode-btn py-1 rounded-lg text-xs font-semibold text-slate-600';
+          }
+        });
+      }
+
+      function startOrPauseTimer() {
+        if (state.timer.running) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+          state.timer.running = false;
+          saveState();
+          renderTimerUI();
+          return;
+        }
+        state.timer.running = true;
+        renderTimerUI();
+        clearInterval(timerIntervalId);
+        timerIntervalId = setInterval(() => {
+          if (state.timer.secondsLeft > 0) {
+            state.timer.secondsLeft -= 1;
+            renderTimerUI();
+            if (state.timer.secondsLeft % 5 === 0) saveState();
+          } else {
+            clearInterval(timerIntervalId);
+            timerIntervalId = null;
+            state.timer.running = false;
+            if (state.timer.mode === 'focus') state.timer.sessions += 1;
+            playChime();
+            saveState();
+            renderTimerUI();
+            openModal('Hết giờ!', '<p>Phiên đồng hồ đã hoàn thành. Hãy nghỉ ngơi một chút hoặc chuyển sang phiên tiếp theo!</p>', [
+              { label: 'Đóng', primary: true, action: closeModal }
+            ]);
+          }
+        }, 1000);
+      }
+
+      function setTimerMode(mode) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+        const durations = { focus: 1500, short: 300, long: 900 };
+        state.timer.mode = mode;
+        state.timer.secondsLeft = durations[mode] || 1500;
+        state.timer.running = false;
+        saveState();
+        renderTimerUI();
+      }
+
+      function populateNoteSelect() {
+        const sel = document.getElementById('note-topic-select');
+        sel.innerHTML = getAllSteps().map(({ st }) =>
+          `<option value="${st.id}">${st.title}</option>`
+        ).join('');
+      }
+
+      function syncNoteUI() {
+        const sel = document.getElementById('note-topic-select');
+        const txt = document.getElementById('note-textarea');
+        sel.value = state.activeNoteKey;
+        txt.value = state.notes[state.activeNoteKey] || '';
+      }
+
+      /* =========================================================
+         8. MODAL HELPERS
+         ========================================================= */
+      function openModal(title, bodyHtml, buttons) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const footer = document.getElementById('modal-footer');
+        footer.innerHTML = '';
+        (buttons || [{ label: 'Đóng', primary: true, action: closeModal }]).forEach((b) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = b.label;
+          btn.className = b.primary
+            ? 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700'
+            : 'px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100';
+          btn.addEventListener('click', b.action);
+          footer.appendChild(btn);
+        });
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-backdrop').classList.add('hidden');
+      }
+
+      function showQuizSummaryModal() {
+        const chStats = CHAPTERS.map((ch) => {
+          const qs = QUIZ_QUESTIONS.filter((q) => q.ch === ch.id);
+          let ans = 0; let cor = 0;
+          qs.forEach((q) => {
+            if (typeof state.quizAnswers[q.id] === 'number') {
+              ans++;
+              if (state.quizAnswers[q.id] === q.ans) cor++;
+            }
+          });
+          const pct = ans === 0 ? 0 : Math.round((cor / ans) * 100);
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-slate-800">${ch.title}</div>
+                <div class="text-xs text-slate-500">Đã làm ${ans}/${qs.length} câu • Đúng ${cor} câu</div>
+              </div>
+              <span class="text-sm font-extrabold ${pct >= 70 ? 'text-emerald-600' : 'text-indigo-700'}">${pct}%</span>
+            </div>`;
+        }).join('');
+
+        openModal('Tổng kết kết quả Trắc nghiệm', `
+          <div class="space-y-3">
+            ${chStats}
+            <p class="text-xs text-slate-500">Mẹo: Dùng nút <strong>"Ôn câu làm sai"</strong> để luyện lại những câu bạn trả lời chưa chính xác.</p>
+          </div>
+        `, [{ label: 'Tiếp tục học', primary: true, action: closeModal }]);
+      }
+
+      function showAllNotesModal() {
+        const entries = getAllSteps().filter(({ st }) => (state.notes[st.id] || '').trim().length > 0);
+        const body = entries.length === 0
+          ? '<p class="text-slate-500 text-center py-6">Bạn chưa có ghi chú nào. Hãy viết ghi chú ở khung bên phải!</p>'
+          : entries.map(({ st }) => `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                <div class="text-xs font-bold text-indigo-700">${st.title}</div>
+                <p class="text-xs text-slate-800 whitespace-pre-wrap">${state.notes[st.id].replace(/</g, '&lt;')}</p>
+              </div>`).join('');
+        openModal('Tất cả ghi chú đã lưu', body, [{ label: 'Đóng', primary: true, action: closeModal }]);
+      }
+
+      /* =========================================================
+         9. MODE SWITCHING & EVENT LISTENERS
+         ========================================================= */
+      function switchMode(mode) {
+        state.mode = mode;
+        saveState();
+        const studyEl = document.getElementById('view-study');
+        const quizEl = document.getElementById('view-quiz');
+        const tabStudy = document.getElementById('tab-study');
+        const tabQuiz = document.getElementById('tab-quiz');
+
+        if (mode === 'study') {
+          studyEl.classList.remove('hidden');
+          quizEl.classList.add('hidden');
+          tabStudy.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+          tabQuiz.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+          renderStudyView();
+        } else {
+          studyEl.classList.add('hidden');
+          quizEl.classList.remove('hidden');
+          tabQuiz.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm';
+          tabStudy.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+          renderQuizView();
+        }
+      }
+
+      function attachEvents() {
+        document.getElementById('tab-study').addEventListener('click', () => switchMode('study'));
+        document.getElementById('tab-quiz').addEventListener('click', () => switchMode('quiz'));
+
+        document.getElementById('btn-toggle-tools').addEventListener('click', () => {
+          const sidebar = document.getElementById('tools-sidebar');
+          sidebar.classList.toggle('hidden');
+        });
+
+        // Study mode delegation
+        document.getElementById('view-study').addEventListener('click', (e) => {
+          const chBtn = e.target.closest('.ch-tab-btn');
+          if (chBtn) {
+            const chId = chBtn.getAttribute('data-ch-id');
+            const ch = CHAPTERS.find((c) => c.id === chId);
+            if (ch) {
+              state.activeChapterId = ch.id;
+              state.activeStepId = ch.steps[0].id;
+              saveState();
+              renderStudyView();
+            }
+            return;
+          }
+
+          const stepBtn = e.target.closest('.step-pill-btn');
+          if (stepBtn) {
+            state.activeStepId = stepBtn.getAttribute('data-step-id');
+            saveState();
+            renderStudyView();
+            return;
+          }
+
+          const mBtn = e.target.closest('.mastery-btn');
+          if (mBtn) {
+            state.mastery[state.activeStepId] = mBtn.getAttribute('data-mastery');
+            saveState();
+            renderGlobalProgress();
+            renderStudyView();
+            return;
+          }
+
+          if (e.target.closest('#btn-next-hint')) {
+            const cur = state.hintsUnlocked[state.activeStepId] || 0;
+            if (cur < 3) {
+              state.hintsUnlocked[state.activeStepId] = cur + 1;
+              saveState();
+              renderStudyView();
+            }
+            return;
+          }
+
+          if (e.target.closest('#btn-reset-hints')) {
+            state.hintsUnlocked[state.activeStepId] = 0;
+            saveState();
+            renderStudyView();
+            return;
+          }
+
+          const qcBtn = e.target.closest('.qc-opt-btn');
+          if (qcBtn) {
+            const key = qcBtn.getAttribute('data-qc-key');
+            const optIdx = Number(qcBtn.getAttribute('data-opt-idx'));
+            state.quickChecks[key] = optIdx;
+            saveState();
+            renderStudyView();
+            return;
+          }
+
+          if (e.target.closest('#btn-prev-step') || e.target.closest('#btn-next-step')) {
+            const all = getAllSteps();
+            const idx = all.findIndex((x) => x.st.id === state.activeStepId);
+            const targetIdx = e.target.closest('#btn-prev-step') ? idx - 1 : idx + 1;
+            if (all[targetIdx]) {
+              state.activeStepId = all[targetIdx].st.id;
+              saveState();
+              renderStudyView();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }
+        });
+
+        // Quiz filters & controls
+        document.getElementById('filter-chapter').addEventListener('change', (e) => {
+          state.quizFilter.chapter = e.target.value;
+          state.quizFilter.topic = 'all';
+          state.activeQuizIndex = 0;
+          saveState();
+          renderQuizView();
+        });
+        document.getElementById('filter-topic').addEventListener('change', (e) => {
+          state.quizFilter.topic = e.target.value;
+          state.activeQuizIndex = 0;
+          saveState();
+          renderQuizView();
+        });
+        document.getElementById('filter-status').addEventListener('change', (e) => {
+          state.quizFilter.status = e.target.value;
+          state.activeQuizIndex = 0;
+          saveState();
+          renderQuizView();
+        });
+
+        document.getElementById('btn-review-wrong').addEventListener('click', () => {
+          state.quizFilter.chapter = 'all';
+          state.quizFilter.topic = 'all';
+          state.quizFilter.status = 'wrong';
+          state.activeQuizIndex = 0;
+          saveState();
+          renderQuizView();
+        });
+
+        document.getElementById('btn-show-summary').addEventListener('click', showQuizSummaryModal);
+
+        document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+          openModal('Xác nhận làm lại', '<p>Bạn có chắc chắn muốn xóa toàn bộ câu trả lời trắc nghiệm hiện tại để làm lại từ đầu?</p>', [
+            { label: 'Hủy', primary: false, action: closeModal },
+            {
+              label: 'Xóa & Làm lại',
+              primary: true,
+              action: () => {
+                state.quizAnswers = {};
+                state.quizHints = {};
+                state.quizFilter.status = 'all';
+                state.activeQuizIndex = 0;
+                saveState();
+                closeModal();
+                renderQuizView();
+              }
+            }
+          ]);
+        });
+
+        // Quiz card delegation
+        document.getElementById('view-quiz').addEventListener('click', (e) => {
+          const numBtn = e.target.closest('.quiz-num-btn');
+          if (numBtn) {
+            state.activeQuizIndex = Number(numBtn.getAttribute('data-q-idx'));
+            saveState();
+            renderQuizView();
+            return;
+          }
+
+          if (e.target.closest('#btn-quiz-hint')) {
+            const filtered = getFilteredQuestions();
+            const q = filtered[state.activeQuizIndex];
+            if (q) {
+              state.quizHints[q.id] = !state.quizHints[q.id];
+              saveState();
+              renderQuizView();
+            }
+            return;
+          }
+
+          const optBtn = e.target.closest('.quiz-opt-btn');
+          if (optBtn) {
+            const qid = optBtn.getAttribute('data-qid');
+            const oidx = Number(optBtn.getAttribute('data-oidx'));
+            state.quizAnswers[qid] = oidx;
+            saveState();
+            renderQuizView();
+            return;
+          }
+
+          if (e.target.closest('#btn-quiz-prev')) {
+            if (state.activeQuizIndex > 0) {
+              state.activeQuizIndex -= 1;
+              saveState();
+              renderQuizView();
+            }
+            return;
+          }
+
+          if (e.target.closest('#btn-quiz-next')) {
+            const filtered = getFilteredQuestions();
+            if (state.activeQuizIndex < filtered.length - 1) {
+              state.activeQuizIndex += 1;
+              saveState();
+              renderQuizView();
+            }
+            return;
+          }
+
+          if (e.target.closest('#btn-clear-quiz-filter')) {
+            state.quizFilter = { chapter: 'all', topic: 'all', status: 'all' };
+            state.activeQuizIndex = 0;
+            saveState();
+            renderQuizView();
+          }
+        });
+
+        // Timer controls
+        document.getElementById('btn-timer-start').addEventListener('click', startOrPauseTimer);
+        document.getElementById('btn-timer-reset').addEventListener('click', () => setTimerMode(state.timer.mode));
+        document.querySelectorAll('.timer-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setTimerMode(btn.getAttribute('data-timer-mode')));
+        });
+
+        // Notes controls
+        document.getElementById('note-topic-select').addEventListener('change', (e) => {
+          state.activeNoteKey = e.target.value;
+          saveState();
+          syncNoteUI();
+        });
+        document.getElementById('note-textarea').addEventListener('input', (e) => {
+          state.notes[state.activeNoteKey] = e.target.value;
+          document.getElementById('note-save-status').textContent = 'Đang lưu...';
+          saveState();
+          setTimeout(() => {
+            document.getElementById('note-save-status').textContent = 'Đã lưu tự động';
+          }, 250);
+        });
+        document.getElementById('btn-clear-current-note').addEventListener('click', () => {
+          state.notes[state.activeNoteKey] = '';
+          saveState();
+          syncNoteUI();
+        });
+        document.getElementById('btn-view-all-notes').addEventListener('click', showAllNotesModal);
+
+        // Modal close
+        document.getElementById('modal-close').addEventListener('click', closeModal);
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-backdrop') closeModal();
+        });
+      }
+
+      /* =========================================================
+         10. INITIALIZE APP
+         ========================================================= */
+      populateNoteSelect();
+      syncNoteUI();
+      renderGlobalProgress();
+      renderTimerUI();
+      attachEvents();
+      switchMode(state.mode === 'quiz' ? 'quiz' : 'study');
+    })();
+  </script>
+</body>
+</html>
